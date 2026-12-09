@@ -1,0 +1,103 @@
+@startuml 06-diagramme-sequence
+' Thermia Terrain - Etape 3 - Cloture hors ligne puis synchronisation
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam ArrowColor #0F2A43
+skinparam sequenceMessageAlign left
+skinparam sequence {
+  ArrowColor #0F2A43
+  LifeLineBorderColor #0F2A43
+  ParticipantBorderColor #0F2A43
+  ParticipantBackgroundColor #E8EEF4
+  GroupBorderColor #FF6B35
+  GroupBackgroundColor #FFF3EC
+}
+autonumber
+
+title Scénario « clôture hors ligne puis synchronisation » (US10 + US12 + US13)
+
+actor "Technicien" as TEC
+participant "Application mobile\n(React Native / Expo)" as APP
+participant "Stockage local\n(AsyncStorage)" as STO
+participant "Fichiers photos\n(expo-file-system)" as FS
+participant "Connectivité\n(NetInfo)" as NET
+participant "API back-office\n(json-server :3000)" as API
+
+== 1. Clôture dans la chaufferie, sans réseau ==
+
+TEC -> APP : Touche « Terminer l'intervention » sur le récapitulatif
+APP -> APP : Contrôles locaux :\nRG05 travaux >= 10 caractères et durée réelle > 0\nRG06 signature présente OU refus motivé (nom + motif >= 10 car.)
+
+alt une garde échoue
+  APP --> TEC : Message d'erreur ciblé\n(retour à l'écran concerné)
+else gardes satisfaites
+  APP -> APP : creerMutation("cloture", clientMutationId) (RG09)\nstatut local = terminee
+  APP -> STO : setItem("therma.interventions.cache",\nintervention mise à jour)
+  APP -> STO : setItem("therma.sync.queue",\nfile + {type:"cloture", clientMutationId,\npayload:{compteRendu, dureeReelleMin, signatureId}, statut:"en_attente"})
+  APP -> STO : removeItem("therma.draft.<id>") (RG12)
+  APP --> TEC : Écran de confirmation\n« Clôturée - en attente d'envoi »
+  note right of STO
+    La signature et les photos ont déjà
+    leur propre mutation dans la file :
+    elles partent avant la clôture.
+  end note
+end
+
+== 2. Le technicien sort de la cave : le réseau revient ==
+
+NET -> APP : onReconnect() : isConnected = true
+APP -> STO : getItem("therma.sync.queue")
+APP -> APP : trie les mutations par creeLe (FIFO, RG10)
+
+loop Pour chaque mutation en attente, dans l'ordre (RG10)
+  APP -> STO : mutation.statut = "en_cours"
+  APP -> API : POST /sync\n{mutations:[{clientMutationId, type, interventionId, payload, creeLe}]}
+
+  alt 200 OK - mutation appliquée ou déjà reçue (duplicate: true)
+    API --> APP : results[{clientMutationId, status:200, intervention}]
+    APP -> STO : mutation retirée de la file\ncache therma.interventions.cache consolidé
+
+  else 409 Conflict - conflit métier (RG01, RG04)
+    API --> APP : results[{status:409, message:"Intervention déjà clôturée"}]
+    APP -> STO : mutation.statut = "echec" (quarantaine, RG10)
+    APP --> TEC : « Intervention modifiée par le bureau »\n+ bouton « Réessayer »
+
+  else 400 / 403 / 404 - erreur métier
+    API --> APP : results[{status:4xx, message}]
+    APP -> STO : mutation.statut = "echec" (quarantaine, RG10)
+
+  else 5xx ou timeout réseau
+    API --> APP : 503 / pas de réponse
+    APP -> STO : tentatives + 1, statut = "en_attente"
+    alt tentatives = 3
+      APP -> STO : mutation.statut = "echec" (RG10)
+      APP --> TEC : alerte « À vérifier »\nsur l'écran « Envois »
+    else tentatives < 3
+      APP -> APP : nouvel essai au retour du réseau\nou sur appui « Réessayer »
+    end
+  end
+end
+
+== 3. Photos et signature dans la file (RG16, RG06) ==
+
+APP -> FS : lecture du fichier privé de la photo\n(dossier therma-photos/, jamais la galerie)
+APP -> APP : mutation "photo" {photo, typePhoto, base64}
+APP -> APP : mutation "signature" {signature: imageBase64, nomSignataire, refus, motifRefus}
+note over APP
+  Les mutations sont envoyées ensemble
+  dans l'ordre : photo(s), signature,
+  puis clôture. Chaque payload porte son
+  clientMutationId (RG09). Le serveur
+  garde la signature et les métadonnées
+  de photo, pas le fichier binaire.
+end note
+
+== 4. Fin de synchronisation ==
+
+APP -> STO : setItem("therma.last.sync", maintenant)
+APP --> TEC : badge « Envois » vidé\n« Synchronisation terminée »
+note over APP, API
+  Hors périmètre MVP : envoi réel du bon
+  d'intervention en PDF au client.
+end note
+@enduml

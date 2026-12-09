@@ -1,0 +1,148 @@
+@startuml 03-diagramme-activite
+' Thermia Terrain - Etape 3 - Parcours terrain d'une intervention
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam ArrowColor #0F2A43
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #0F2A43
+skinparam ActivityDiamondBackgroundColor #FFF3EC
+skinparam ActivityDiamondBorderColor #FF6B35
+skinparam NoteBackgroundColor #FFF8E1
+skinparam NoteBorderColor #B98900
+skinparam swimlaneTitleFontStyle bold
+
+title Parcours terrain : « je démarre ma journée -> je termine ma dernière intervention »
+
+|Technicien|
+start
+:Saisit son identifiant et son code PIN;
+
+|Application mobile|
+if (Jeton valide et non expiré ?) then (oui)
+  :Récupère le cache local\n(therma.interventions.cache);
+else (non)
+  :Affiche le message d'erreur\net propose une nouvelle tentative;
+  stop
+endif
+
+if (Réseau disponible ?) then (oui)
+  |API back-office|
+  :GET /interventions?technicienId=...&date=...;
+  |Application mobile|
+  :Met à jour le cache et la liste du jour;
+else (non)
+  |Application mobile|
+  :Affiche le bandeau « Hors ligne »\navec la liste du cache;
+endif
+
+|Technicien|
+:Affiche la liste des interventions du jour;
+:Ouvre la fiche d'une intervention\n(adresse, consignes, équipement);
+
+if (Intervention accessible ?) then (non)
+  |Application mobile|
+  :Message « intervention déjà clôturée »\n(RG01);
+  stop
+else (oui)
+endif
+
+|Technicien|
+:Sélectionne « Je pars »;
+|Application mobile|
+:statut := en_route (horodatage local);
+:Appelle le système de notification\n(SMS simulé, US04 / RG13);
+if (Écriture locale réussie ?) then (non)
+  |Technicien|
+  :Message d'erreur de stockage;
+  stop
+else (oui)
+  endif
+
+|Application mobile|
+if (Réseau disponible ?) then (oui)
+  |API back-office|
+  :PATCH /interventions/:id {statut: en_route};
+  |Application mobile|
+  :Marque l'intervention synchronisée;
+else (non)
+  |Technicien|
+  :L'application met l'écriture\nen file de synchronisation;
+endif
+
+|Technicien|
+:Arrive sur le site et touche « Sur place »;
+|Application mobile|
+:statut := sur_place (RG04);
+
+|Technicien|
+if (Client présent ?) then (non)
+  :Choisit « Client absent »\n+ motif + commentaire (RG07),\nphoto recommandée;
+  |Application mobile|
+  :statut := client_absent;
+  |API back-office|
+  :Écriture mise en file puis envoyée\n(replanification par le planificateur);
+  |Technicien|
+  :Fin de l'intervention pour aujourd'hui;
+  stop
+else (oui)
+endif
+
+|Technicien|
+:Réalise l'intervention et prend des photos\n« avant » puis « après » (US08);
+|Application mobile|
+:Enregistre les fichiers dans therma.photos\n(espace privé de l'application);
+
+|Technicien|
+:Saisit le compte rendu de travaux\net ajoute les pièces utilisées (US06, US07);
+
+|Application mobile|
+if (Travaux >= 10 caractères\net durée réelle > 0 ?) then (non)
+  |Technicien|
+  :Message « compte rendu incomplet » (RG05);
+  |Application mobile|
+  :Retour à la saisie;
+else (oui)
+endif
+
+|Client|
+:Lit le récapitulatif et signe à l'écran;
+
+|Application mobile|
+if (Signature présente ?) then (non)
+  |Technicien|
+  :Enregistre un refus motivé (nom + motif, RG06)\nou revient à la signature;
+  |Application mobile|
+  :Refus motivé : la clôture reste possible (RG06);
+else (oui)
+endif
+
+|Technicien|
+:Valide le récapitulatif et clôture;
+|Application mobile|
+:statut := terminee (RG01, RG04);
+:Écrit l'intervention dans le cache local\n(horodatage local, RG08);
+:Crée une entrée FileSynchronisation\n(operation = cloture, clientMutationId, RG09);
+if (Réseau disponible ?) then (oui)
+  |API back-office|
+  :POST /sync\n(mutation cloture, clientMutationId);
+  if (Réponse 200, duplicate compris ?) then (oui)
+    |Application mobile|
+    :Marque la file « envoyée »\net met à jour le cache (RG09);
+  else (non - 5xx ou timeout)
+    |Application mobile|
+    :tentatives++ ;\nsi tentatives = 3 -> statut « echec » (RG10);
+  endif
+else (non)
+  |Application mobile|
+  :Affiche « En attente de synchronisation »\n(US12, US13 ; écran File de synchronisation);
+endif
+
+|Technicien|
+:Affiche la confirmation de clôture;
+if (D'autres interventions restent ?) then (oui)
+  :Retour à la liste du jour;
+else (non)
+  :Consulte la file de synchronisation;
+  stop
+endif
+@enduml

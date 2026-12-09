@@ -1,0 +1,214 @@
+@startuml 04-diagramme-classes
+' Thermia Terrain - Etape 3 - Modele metier (MVP)
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam ArrowColor #0F2A43
+skinparam classAttributeIconSize 0
+skinparam classFontStyle bold
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #0F2A43
+  HeaderBackgroundColor #E8EEF4
+}
+hide circle
+hide empty members
+
+title Modele metier - Thermia Terrain (application technicien)
+
+class Technicien {
+  - id : string
+  - nom : string
+  - prenom : string
+  - telephone : string
+  - codePin : string {4 chiffres, non exposé}
+  - actif : boolean
+  + interventionsDuJour(date) : Intervention[]
+}
+
+class Intervention {
+  - id : string
+  - reference : string
+  - date : LocalDate
+  - creneauDebut : LocalTime
+  - creneauFin : LocalTime
+  - type : TypeIntervention
+  - priorite : Priorite
+  - statut : StatutIntervention
+  - consignes : string
+  - dureeEstimeeMin : number
+  - dureeReelleMin : number
+  - version : number {conflit de version côté back-office}
+}
+
+class Client {
+  - id : string
+  - nom : string
+  - prenom : string
+  - telephone : string
+  - email : string
+  - typeClient : TypeClient
+}
+
+class Adresse {
+  - id : string
+  - rue : string
+  - complement : string
+  - codePostal : string
+  - ville : string
+  - digicode : string
+  - acces : string {cave, chaufferie, toit...}
+  + lignesAffichage() : string[]
+}
+
+class Equipement {
+  - id : string
+  - type : string {chaudiere, PAC, climatisation}
+  - marque : string
+  - modele : string
+  - numeroSerie : string
+  - anneeInstallation : number
+}
+
+class CompteRendu {
+  - id : string
+  - travauxRealises : string {>= 10 caracteres, RG05}
+  - observations : string
+  - dureeReelleMin : number {> 0, RG05}
+  - dateRedaction : DateTime
+  + estValide() : boolean
+}
+
+class LignePiece {
+  - id : string
+  - quantite : number {entier 1..99, RG11}
+  - prixUnitaire : number {catalogue, non modifiable, non affiche, RG11}
+  + montantLigne() : number
+}
+
+class Piece {
+  - id : string
+  - reference : string
+  - designation : string
+  - unite : string
+}
+
+class Photo {
+  - id : string
+  - uri : string {dossier prive therma-photos/, RG16}
+  - type : TypePhoto
+  - priseLe : DateTime
+  - synchronisee : boolean
+}
+
+class Signature {
+  - id : string
+  - imageBase64 : string
+  - nomSignataire : string
+  - signeeLe : DateTime
+  - refus : boolean {RG06}
+  - motifRefus : string {>= 10 caracteres, RG06}
+}
+
+class FileSynchronisation {
+  - id : string
+  - clientMutationId : string {unique, RG09}
+  - entite : string
+  - entiteId : string
+  - operation : OperationSync
+  - payload : string {JSON}
+  - statut : StatutSync
+  - tentatives : number {max 3, RG10}
+  - creeLe : DateTime
+  + estRejouable() : boolean
+}
+
+class NotificationClient {
+  - id : string
+  - canal : Canal
+  - statut : StatutNotification
+  - envoyeLe : DateTime
+}
+
+class StatutIntervention <<enumeration>> {
+  planifiee
+  en_route
+  sur_place
+  terminee
+  client_absent
+}
+
+class TypeIntervention <<enumeration>> {
+  entretien
+  depannage
+  installation
+}
+
+class TypePhoto <<enumeration>> {
+  avant
+  apres
+  plaque
+  autre
+}
+
+class StatutSync <<enumeration>> {
+  en_attente
+  en_cours
+  echec
+  envoyee
+}
+
+class OperationSync <<enumeration>> {
+  create
+  update
+}
+
+' --- Relations et multiplicités ---
+Technicien "1" -- "0..*" Intervention : réalise >
+Client "1" -- "0..*" Intervention : demande >
+Client "1" -- "0..*" Equipement : possède >
+Intervention "0..*" -- "1" Adresse : se déroule à >
+Intervention "0..1" -- "1" Equipement : concerne >
+Intervention "1" -- "1" CompteRendu : est clôturée par >
+Intervention "1" -- "0..*" Photo : contient >
+Intervention "1" -- "0..1" Signature : est validée par >
+CompteRendu "1" -- "0..*" LignePiece : détaille >
+Piece "1" -- "0..*" LignePiece : est utilisée dans >
+Intervention "1" -- "0..*" FileSynchronisation : est tracée par >
+Intervention "1" -- "0..*" NotificationClient : notifie >
+
+note right of Intervention
+  statut : voir le diagramme
+  d'états-transitions (05).
+  Chaque écriture est portée par
+  une mutation qui porte son
+  clientMutationId unique :
+  la rejouer ne crée pas de
+  doublon (RG09).
+end note
+
+note bottom of FileSynchronisation
+  FileSynchronisation n'est pas une
+  composition : c'est un journal
+  d'écritures lié par entite + entiteId,
+  pour pouvoir rejouer ou purger
+  indépendamment de l'entité.
+end note
+
+note right of CompteRendu
+  Entité séparée de Intervention :
+  un seul compte rendu par
+  intervention (RG12), rédigé
+  progressivement (brouillon hors
+  ligne), validé avant clôture
+  (RG05 : >= 10 caracteres et
+  duree > 0).
+end note
+
+note bottom of Signature
+  Signature obligatoire pour
+  clôturer. En cas de refus du
+  client : refus = true et
+  motifRefus >= 10 caracteres
+  (RG06).
+end note
+@enduml

@@ -1,0 +1,94 @@
+@startuml 01-cas-utilisation
+' Thermia Terrain - Etape 3 - Diagramme de cas d'utilisation du MVP
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam ArrowColor #0F2A43
+skinparam ArrowFontColor #0F2A43
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #0F2A43
+  FontColor #10202E
+}
+skinparam rectangle {
+  BackgroundColor #F4F7FA
+  BorderColor #0F2A43
+}
+
+actor "Technicien" as TEC
+actor "Planificateur\n(back-office simulé)" as PLA
+actor "Client" as CLI
+actor "Système de notification SMS" as SMS
+actor "API back-office\n(json-server)" as API
+
+rectangle "Thermia Terrain - application mobile du technicien (MVP)" {
+  usecase "US01 - Se connecter" as UC01
+  usecase "US02 - Consulter les interventions du jour" as UC02
+  usecase "US03 - Consulter la fiche d'une intervention" as UC03
+  usecase "US04 - Démarrer le trajet (en route)" as UC04
+  usecase "US05 - Signaler l'arrivée sur place" as UC05
+  usecase "US14 - Signaler un client absent" as UC11
+  usecase "US06 - Saisir le compte rendu" as UC06
+  usecase "US07 - Ajouter les pièces utilisées" as UC07
+  usecase "US08 - Prendre une photo" as UC08
+  usecase "US09 - Faire signer le client" as UC09
+  usecase "US10 - Clôturer l'intervention" as UC10
+  usecase "US11/US12 - Travailler hors ligne" as UC12
+  usecase "US13 - Synchroniser les données" as UC13
+  usecase "US15 - Consulter mes interventions terminées" as UC15
+  usecase "Se déconnecter" as UC16
+}
+
+' --- Acteur principal : le technicien ---
+TEC --> UC01
+TEC --> UC02
+TEC --> UC03
+TEC --> UC04
+TEC --> UC05
+TEC --> UC11
+TEC --> UC06
+TEC --> UC07
+TEC --> UC08
+TEC --> UC09
+TEC --> UC10
+TEC --> UC13
+TEC --> UC15
+TEC --> UC16
+
+' --- Acteurs secondaires ---
+CLI --> UC09 : signe sur le téléphone
+SMS --> UC04 : reçoit l'appel de notification
+API --> UC02 : fournit les interventions
+API --> UC13 : reçoit les écritures
+API --> UC15 : fournit l'historique
+PLA --> UC02 : crée et affecte les interventions
+
+' --- Relations include ---
+UC10 .> UC06 : <<include>>\n(RG05 : compte rendu et durée)
+UC10 .> UC09 : <<include>>\n(RG06 : signature ou refus motivé)
+UC09 .> UC03 : <<include>>
+UC13 .> UC12 : <<include>>
+UC02 .> UC12 : <<include>>
+UC10 .> UC13 : <<include>>
+
+' --- Relations extend ---
+UC08 .> UC10 : <<extend>>\n(photos complémentaires, RG16)
+UC11 .> UC05 : <<extend>>\n(client absent, RG07)
+UC13 .> UC02 : <<extend>>\n(retour du réseau, RG10)
+UC01 .> UC12 : <<extend>>\n(session locale conservée, RG14)
+
+note right of UC12
+  Le mode hors ligne n'est pas un cas isolé :
+  c'est une contrainte qui étend les cas
+  nominaux (consulter, clôturer, synchroniser).
+end note
+
+note bottom of SMS
+  Systeme externe HORS PERIMETRE :
+  l'application simule seulement l'appel
+  (US04, RG13 : notification de statut "en route").
+  Aucun SMS reel n'est envoye au printemps.
+end note
+@enduml

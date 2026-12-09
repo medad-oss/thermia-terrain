@@ -1,0 +1,66 @@
+@startuml 05-diagramme-etats-transitions
+' Thermia Terrain - Etape 3 - Cycle de vie d'une intervention
+hide empty description
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam ArrowColor #0F2A43
+skinparam ArrowFontColor #0F2A43
+skinparam state {
+  BackgroundColor #FFFFFF
+  BorderColor #0F2A43
+  FontColor #10202E
+  FontStyle bold
+}
+skinparam state<<final>> {
+  BackgroundColor #E7F6EF
+  BorderColor #1E9E6A
+}
+skinparam state<<alerte>> {
+  BackgroundColor #FFF1F1
+  BorderColor #D64545
+}
+
+title Cycle de vie d'une Intervention
+
+[*] --> planifiee : Création et affectation\n(planificateur, back-office)
+
+planifiee --> en_route : « Je pars »\n[technicien affecté, statut = planifiee (RG04)] / horodatage départ (RG08)\n+ notification client simulée, une seule fois (RG13)
+
+en_route --> sur_place : « Sur place »\n[statut = en_route (RG04)] / horodatage arrivée (RG08)
+
+sur_place --> terminee : « Clôturer »\n[travaux >= 10 caractères + durée > 0 (RG05)\net signature ou refus motivé (RG06)\net clientMutationId (RG09)] / durée réelle calculée\n(photos facultatives, 10 max - RG16)
+
+sur_place --> client_absent : « Client absent »\n[motif + commentaire (RG07), photo recommandée]
+
+en_route --> client_absent : « Client absent »\n[constat à l'arrivée, motif + commentaire (RG07)]
+
+client_absent --> planifiee : Replanification\n[back-office uniquement] / nouvelle date et créneau
+
+client_absent --> [*] : Annulation\n[back-office uniquement]
+
+terminee --> [*]
+
+state terminee #E7F6EF
+state client_absent #FFF1F1
+
+note right of terminee
+  ETAT FINAL pour le technicien (RG01) :
+  aucune modification, aucune suppression.
+  Seul le back-office peut réouvrir
+  (-> planifiee) en cas de litige.
+end note
+
+note right of client_absent
+  Le technicien ne peut pas replanifier
+  lui-même : il signale, le planificateur
+  décide depuis le back-office (hors application).
+end note
+
+note bottom of en_route
+  Transitions interdites côté mobile :
+  planifiee -> sur_place (saut d'étape),
+  planifiee -> terminee,
+  retour vers un statut antérieur,
+  toute transition depuis terminee.
+end note
+@enduml
