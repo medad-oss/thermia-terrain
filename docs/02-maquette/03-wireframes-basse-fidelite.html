@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thermia Terrain — Wireframes basse fidélité</title>
+<style>
+  :root{
+    --ink:#111; --mid:#666; --line:#ccc; --fill:#eee; --paper:#fff;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:32px 20px 64px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:#f7f7f7; color:var(--ink);
+  }
+  h1{font-size:24px;margin:0 0 4px}
+  .sub{color:var(--mid);font-size:14px;margin:0 0 28px;max-width:720px;line-height:1.5}
+  .grid{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+  .cell{width:390px}
+  .cap{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;font-size:13px}
+  .cap b{font-size:14px}
+  .cap span{color:var(--mid)}
+  .frame{
+    width:390px;height:844px;background:var(--paper);border:2px solid var(--ink);
+    border-radius:22px;overflow:hidden;position:relative;display:flex;flex-direction:column;
+  }
+  .frame.small{height:auto;min-height:420px}
+  /* status bar */
+  .sb{display:flex;justify-content:space-between;padding:8px 16px;font-size:11px;color:var(--mid);border-bottom:1px dashed var(--line)}
+  /* app bar */
+  .bar{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;background:var(--fill)}
+  .bar .back{width:24px;height:24px;border:1.5px solid var(--ink);border-radius:6px;flex:0 0 auto}
+  .bar h2{font-size:16px;margin:0;font-weight:700}
+  .bar .sp{flex:1}
+  .bar .ic{width:32px;height:32px;border:1.5px dashed var(--mid);border-radius:6px}
+  .body{flex:1;overflow:hidden;padding:16px;display:flex;flex-direction:column;gap:12px}
+  .foot{padding:12px 16px 20px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+  /* primitives */
+  .card{border:1.5px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;background:#fff}
+  .card.sel{border-color:var(--ink);border-width:2px}
+  .row{display:flex;align-items:center;gap:8px}
+  .row.between{justify-content:space-between}
+  .ttl{font-size:15px;font-weight:700}
+  .meta{font-size:12px;color:var(--mid)}
+  .chip{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:11px;color:var(--mid);white-space:nowrap}
+  .chip.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .btn{height:56px;border-radius:8px;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;gap:8px;background:#fff}
+  .btn.fill{background:var(--ink);color:#fff}
+  .btn.ghost{border-style:dashed;border-color:var(--line);color:var(--mid);font-weight:400}
+  .btn.sm{height:44px;font-size:13px}
+  .two{display:flex;gap:8px}
+  .two .btn{flex:1}
+  .field{border:1.5px solid var(--line);border-radius:8px;padding:12px;font-size:13px;color:var(--mid);min-height:52px;display:flex;align-items:center}
+  .field.area{min-height:120px;align-items:flex-start;line-height:1.5}
+  .label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--mid)}
+  .lv{display:flex;gap:6px;flex-wrap:wrap}
+  .photo{flex:1;min-height:96px;border:1.5px dashed var(--mid);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:11px;color:var(--mid);background:#fafafa}
+  .photo.on{border-style:solid;border-color:var(--ink);background:var(--fill);color:var(--ink)}
+  .sig{height:190px;border:1.5px dashed var(--mid);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mid);background:#fafafa}
+  .list{border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+  .li{padding:12px;border-bottom:1px solid var(--line);font-size:12px;display:flex;justify-content:space-between;gap:8px}
+  .li:last-child{border-bottom:0}
+  .li b{font-size:13px}
+  .note{font-size:11px;color:var(--mid);line-height:1.45}
+  .banner{border:1.5px dashed var(--ink);background:var(--fill);border-radius:8px;padding:10px;font-size:12px;font-weight:700;display:flex;gap:8px;align-items:center}
+  .dots{display:flex;gap:4px;align-items:center}
+  .dots i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--mid);display:block}
+  .dots i.on{background:var(--ink);border-color:var(--ink)}
+  .check{border:1.5px solid var(--line);border-radius:10px;padding:12px;display:flex;gap:10px;align-items:center;font-size:13px}
+  .check .tick{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:12px;flex:0 0 auto}
+  .big{font-size:28px;font-weight:700}
+  .center{align-items:center;justify-content:center;text-align:center}
+  .n{display:inline-flex;width:16px;height:16px;border-radius:50%;background:var(--ink);color:#fff;font-size:10px;align-items:center;justify-content:center;font-family:monospace}
+  .spacer{flex:1}
+  .hr{height:1px;background:var(--line);margin:2px 0}
+  .legend{margin-top:40px;border-top:2px solid var(--ink);padding-top:16px;font-size:13px;color:var(--mid);line-height:1.7;max-width:900px}
+  .legend b{color:var(--ink)}
+  .barwrap{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+  .barwrap i{display:block;height:100%;width:45%;background:var(--ink)}
+  @media print{body{background:#fff;padding:0}.frame{page-break-inside:avoid;border-color:#000}}
+</style>
+</head>
+<body>
+
+<h1>Thermia Terrain — Wireframes basse fidélité</h1>
+<p class="sub">13 écrans du MVP, format 390 × 844 px, en niveaux de gris. Les repères <span class="n">1</span> renvoient à la légende en bas de page. Aucune couleur, aucune image : seuls la hiérarchie, les zones tactiles et les parcours sont validés à ce stade.</p>
+
+<div class="grid">
+
+  <!-- 1 Connexion -->
+  <div class="cell">
+    <div class="cap"><b>1 · Connexion</b><span>S1</span></div>
+    <div class="frame">
+      <div class="sb"><span>7:38</span><span>▮▮▮ ⌁ ▰</span></div>
+      <div class="body center" style="gap:20px;padding-top:60px">
+        <div style="width:88px;height:88px;border:2px solid var(--ink);border-radius:20px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:26px">TH</div>
+        <div>
+          <div class="big">Thermia Terrain</div>
+          <div class="meta">Interventions du jour</div>
+        </div>
+        <div style="width:100%;text-align:left;display:flex;flex-direction:column;gap:14px;margin-top:8px">
+          <div><div class="label">Matricule <span class="n">1</span></div><div class="field">T-018</div></div>
+          <div><div class="label">Code à 4 chiffres</div><div class="field">● ● ● ●</div></div>
+          <div class="note">Erreur : « Code incorrect. 2 essais restants. »</div>
+        </div>
+      </div>
+      <div class="foot">
+        <div class="btn fill">Se connecter <span class="n" style="background:#fff;color:#111">2</span></div>
+        <div style="text-align:center;font-size:12px;color:var(--mid)">Mot de passe oublié ? Appelez le 01 48 00 00 00</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2 Liste -->
+  <div class="cell">
+    <div class="cap"><b>2 · Liste des interventions du jour</b><span>S2</span></div>
+    <div class="frame">
+      <div class="sb"><span>7:42</span><span>▮▮▮ ⌁ ▰</span></div>
+      <div class="bar">
+        <div><h2>Mes interventions</h2><div class="meta">Jeudi 12 mars · 5 prévues</div></div>
+        <span class="sp"></span>
+        <div class="ic" title="sync"></div><div class="ic" title="aide"></div>
+      </div>
+      <div class="body" style="gap:10px">
+        <div class="banner">Hors ligne — vos saisies sont enregistrées <span class="n">3</span></div>
+        <div class="card sel">
+          <div class="row between"><span class="meta"><b>08:00 – 09:30</b></span><span class="chip dark">En route</span></div>
+          <div class="ttl">Mme Nadia Dubois <span class="n">4</span></div>
+          <div class="meta">12 rue de la République · Saint-Denis</div>
+          <div class="row"><span class="chip">Entretien chaudière</span><span class="chip">Priorité haute</span></div>
+        </div>
+        <div class="card">
+          <div class="row between"><span class="meta"><b>10:00 – 11:30</b></span><span class="chip">Planifiée</span></div>
+          <div class="ttl">M. Jean-Luc Petit</div>
+          <div class="meta">47 av. Jean Jaurès · Aubervilliers</div>
+          <div class="row"><span class="chip">Dépannage PAC</span></div>
+        </div>
+        <div class="card">
+          <div class="row between"><span class="meta"><b>11:45 – 12:30</b></span><span class="chip">Planifiée</span></div>
+          <div class="ttl">Résidence Les Lilas</div>
+          <div class="meta">8 rue de Paris · Montreuil</div>
+          <div class="row"><span class="chip">Climatisation</span><span class="chip">Syndic</span></div>
+        </div>
+        <div style="text-align:center;font-size:12px;color:var(--mid)">2 autres interventions <span class="n">5</span></div>
+      </div>
+      <div class="foot"><div class="note">Tirer vers le bas pour actualiser</div></div>
+    </div>
+  </div>
+
+  <!-- 3 État vide -->
+  <div class="cell">
+    <div class="cap"><b>3 · État · liste vide</b><span>E1</span></div>
+    <div class="frame">
+      <div class="sb"><span>7:44</span><span>▮▮▮ ⌁ ▰</span></div>
+      <div class="bar"><div><h2>Mes interventions</h2><div class="meta">Jeudi 12 mars</div></div><span class="sp"></span><div class="ic"></div><div class="ic"></div></div>
+      <div class="body center" style="gap:14px;padding-top:120px">
+        <div style="width:72px;height:72px;border:2px dashed var(--mid);border-radius:50%"></div>
+        <div class="big" style="font-size:20px">Aucune intervention aujourd'hui</div>
+        <div class="note" style="max-width:260px">Votre planning peut encore être modifié par le bureau. Dernière actualisation : 07:44.</div>
+        <div class="btn sm" style="width:200px">Actualiser</div>
+      </div>
+      <div class="foot"><div class="note">Rien à faire : pas d'écran blanc, pas de spinner infini.</div></div>
+    </div>
+  </div>
+
+  <!-- 4 Fiche -->
+  <div class="cell">
+    <div class="cap"><b>4 · Fiche intervention</b><span>S3</span></div>
+    <div class="frame">
+      <div class="sb"><span>8:06</span><span>▮▮▮ ⌁ ▰</span></div>
+      <div class="bar"><div class="back"></div><div><h2>08:00 – 09:30</h2><div class="meta">INT-2026-0412</div></div><span class="sp"></span><span class="chip dark">En route</span></div>
+      <div class="body" style="gap:12px">
+        <div class="card">
+          <div class="row between"><div class="ttl">Mme Nadia Dubois</div><span class="chip">Particulier</span></div>
+          <div class="meta">06 12 34 56 78 · client depuis 2019</div>
+          <div class="hr"></div>
+          <div class="ttl" style="font-size:15px">12 rue de la République</div>
+          <div class="meta">93200 Saint-Denis · 2e étage · Digicode 14A2B <span class="n">6</span></div>
+          <div class="two"><div class="btn sm">Appeler</div><div class="btn sm">Itinéraire</div></div>
+        </div>
+        <div class="card">
+          <div class="label">À faire sur place</div>
+          <div class="note">Entretien annuel. Bruit anormal au démarrage signalé par la cliente. Chauffe-eau à contrôler. Prévenir avant d'entrer (chien dans la cour).</div>
+        </div>
+        <div class="card">
+          <div class="label">Équipement</div>
+          <div class="note">Chaudière gaz Saunier Duval Isomax F28 · n° 7812-4430 · installée en 2019</div>
+        </div>
+        <div class="row between"><span class="meta">Interventions sur ce site : 2</span><span class="meta">Voir l'historique ›</span></div>
+      </div>
+      <div class="foot">
+        <div class="btn fill">Je suis sur place <span class="n">7</span></div>
+        <div class="btn ghost">Signaler un client absent</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5 Client absent -->
+  <div class="cell">
+    <div class="cap"><b>5 · Signaler un client absent</b><span>S4</span></div>
+    <div class="frame">
+      <div class="sb"><span>8:22</span><span>▮▮▮ ⌁ ▰</span></div>
+      <div class="bar"><div class="back"></div><h2>Client absent</h2></div>
+      <div class="body" style="gap:14px">
+        <div class="note">Dites pourquoi l'intervention ne peut pas avoir lieu. Le bureau sera prévenu et pourra replanifier.</div>
+        <div class="label">Motif (obligatoire)</div>
+        <div class="card" style="gap:10px">
+          <div class="row"><div style="width:20px;height:20px;border-radius:50%;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center"><i style="width:8px;height:8px;background:#111;border-radius:50%;display:block"></i></div><span class="meta">Personne ne répond, aucun voisin</span></div>
+          <div class="hr"></div>
+          <div class="row"><div style="width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line)"></div><span class="meta">Accès impossible (digicode, clé)</span></div>
+          <div class="hr"></div>
+          <div class="row"><div style="width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line)"></div><span class="meta">Adresse erronée ou introuvable</span></div>
+          <div class="hr"></div>
+          <div class="row"><div style="width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line)"></div><span class="meta">Le client refuse l'intervention</span></div>
+        </div>
+        <div class="label">Commentaire</div>
+        <div class="field area" style="min-height:84px">Sonné 3 fois, appel resté sans réponse.</div>
+        <div class="label">Photo du lieu (facultative)</div>
+        <div class="row" style="gap:10px"><div class="photo" style="min-height:80px">Prendre une photo</div></div>
+      </div>
+      <div class="foot"><div class="btn fill">Confirmer l'absence <span class="n">8</span></div><div class="btn ghost">Annuler</div></div>
+    </div>
+  </div>
+
+  <!-- 6 Compte rendu -->
+  <div class="cell">
+    <div class="cap"><b>6 · Compte rendu et pièces</b><span>S5</span></div>
+    <div class="frame">
+      <div class="sb"><span>9:05</span><span>▮▮▮ ⌁ ▰</span></div>
+      <div class="bar"><div class="back"></div><div><h2>Compte rendu</h2><div class="meta">Mme Dubois · INT-2026-0412</div></div><span class="sp"></span>
+        <div class="dots"><i class="on"></i><i></i><i></i><i></i></div></div>
+      <div class="body" style="gap:12px">
+        <div><div class="label">Travaux réalisés</div><div class="field area">Entretien annuel complet. Nettoyage du corps de chauffe, contrôle de la combustion, remplacement des joints de brûleur et du filtre gaz. Bruit de démarrage disparu.</div></div>
+        <div><div class="label">Observations</div><div class="field" style="min-height:44px">Chauffe-eau à 8 ans : prévoir un remplacement.</div></div>
+        <div class="row" style="gap:10px">
+          <div style="flex:1"><div class="label">Durée réelle</div><div class="field">1 h 12</div></div>
+          <div style="flex:1"><div class="label">Déplacement</div><div class="field">Oui</div></div>
+        </div>
+        <div class="label">Pièces utilisées <span class="n">9</span></div>
+        <div class="list">
+          <div class="li"><span><b>Joint de brûleur Ø60</b></span><span>× 2</span></div>
+          <div class="li"><span><b>Filtre gaz 3/4</b></span><span>× 1</span></div>
+        </div>
+        <div class="btn ghost" style="height:48px">+ Ajouter une pièce</div>
+      </div>
+      <div class="foot"><div class="btn fill">Continuer vers les photos <span class="n">10</span></div></div>
+    </div>
+  </div>
+
+  <!-- 7 Photos -->
+  <div class="cell">
+    <div class="cap"><b>7 · Photos</b><span>S6</span></div>
+    <div class="frame">
+      <div class="sb"><span>9:14</span><span>▮▮▮ ⌁ ▰</span></div>
+      <div class="bar"><div class="back"></div><div><h2>Photos</h2><div class="meta">3 photos prises</div></div><span class="sp"></span>
+        <div class="dots"><i class="on"></i><i class="on"></i><i></i><i></i></div></div>
+      <div class="body" style="gap:12px">
+        <div class="note">Photographiez l'équipement avant et après. Les photos restent sur ce téléphone jusqu'à l'envoi.</div>
+        <div class="row" style="gap:10px">
+          <div class="photo on">Photo 1<br>Avant</div>
+          <div class="photo on">Photo 2<br>Après</div>
+        </div>
+        <div class="row" style="gap:10px">
+          <div class="photo on">Photo 3<br>Plaque</div>
+          <div class="photo">+ Ajouter</div>
+        </div>
+        <div class="label">Ajouter</div>
+        <div class="two"><div class="btn sm">Appareil photo <span class="n">11</span></div><div class="btn sm">Galerie</div></div>
+        <div class="note">Stockage local : 3 fichiers · 4,1 Mo</div>
+      </div>
+      <div class="foot"><div class="btn fill">Continuer vers la signature</div></div>
+    </div>
+  </div>
+
+  <!-- 8 Signature -->
+  <div class="cell">
+    <div class="cap"><b>8 · Signature client</b><span>S7</span></div>
+    <div class="frame">
+      <div class="sb"><span>9:26</span><span>▮▮▮ ⌁ ▰</span></div>
+      <div class="bar"><div><h2>Signature</h2><div class="meta">Mme Dubois</div></div><span class="sp"></span>
+        <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div>
+      <div class="body" style="gap:12px">
+        <div class="note">Montrez l'écran au client : il signe dans le cadre, avec le doigt.</div>
+        <div class="sig">Cadre de signature <span class="n">12</span></div>
+        <div class="two"><div class="btn sm">Effacer</div><div class="btn sm">Recommencer</div></div>
+        <div><div class="label">Nom du signataire</div><div class="field">Nadia Dubois</div></div>
+        <div class="note">En signant, le client accepte le compte rendu affiché à l'étape suivante.</div>
+      </div>
+      <div class="foot"><div class="btn fill">Valider la signature <span class="n">13</span></div><div class="btn ghost">Le client ne peut pas signer</div></div>
+    </div>
+  </div>
+
+  <!-- 9 Récapitulatif -->
+  <div class="cell">
+    <div class="cap"><b>9 · Récapitulatif avant clôture</b><span>S8</span></div>
+    <div class="frame">
+      <div class="sb"><span>9:31</span><span>▮▮▮ ⌁ ▰</span></div>
+      <div class="bar"><div class="back"></div><div><h2>Avant de terminer</h2><div class="meta">INT-2026-0412</div></div><span class="sp"></span>
+        <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+      <div class="body" style="gap:10px">
+        <div class="banner">Hors ligne — la clôture sera envoyée au retour du réseau <span class="n">14</span></div>
+        <div class="check"><span class="tick">✓</span><span><b>Compte rendu</b><br><span class="meta">1 h 12 · 2 pièces</span></span></div>
+        <div class="check"><span class="tick">✓</span><span><b>Photos</b><br><span class="meta">3 photos · avant, après, plaque</span></span></div>
+        <div class="check"><span class="tick">✓</span><span><b>Signature</b><br><span class="meta">Nadia Dubois · 09:26</span></span></div>
+        <div class="check"><span class="tick">!</span><span><b>Photos avant / après</b><br><span class="meta">Facultatif pour cet entretien</span></span></div>
+        <div class="card"><div class="label">Envoyé au client</div><div class="note">SMS « votre technicien est en route » : envoyé à 07:52.</div></div>
+      </div>
+      <div class="foot"><div class="btn fill">Terminer l'intervention <span class="n">15</span></div><div class="btn ghost">Revenir au compte rendu</div></div>
+    </div>
+  </div>
+
+  <!-- 10 Succès -->
+  <div class="cell">
+    <div class="cap"><b>10 · Clôture réussie</b><span>S9</span></div>
+    <div class="frame">
+      <div class="sb"><span>9:33</span><span>▮▮▮ ⌁ ▰</span></div>
+      <div class="body center" style="gap:16px;padding-top:140px">
+        <div style="width:96px;height:96px;border-radius:50%;border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:44px">✓</div>
+        <div class="big" style="font-size:22px">Intervention terminée</div>
+        <div class="note" style="max-width:270px">Mme Dubois · 12 rue de la République. Le bureau voit l'intervention comme terminée.</div>
+        <div class="card" style="width:100%;text-align:left"><div class="row between"><span class="meta">En attente d'envoi</span><span class="chip">1 élément</span></div><div class="note">La clôture partira automatiquement dès le retour du réseau.</div></div>
+      </div>
+      <div class="foot"><div class="btn fill">Retour à mes interventions <span class="n">16</span></div></div>
+    </div>
+  </div>
+
+  <!-- 11 File de synchro -->
+  <div class="cell">
+    <div class="cap"><b>11 · File de synchronisation</b><span>S10</span></div>
+    <div class="frame">
+      <div class="sb"><span>16:48</span><span>▮▮▮ ⌁ ▰</span></div>
+      <div class="bar"><div class="back"></div><div><h2>Synchronisation</h2><div class="meta">3 éléments en attente</div></div><span class="sp"></span><span class="chip dark">Hors ligne</span></div>
+      <div class="body" style="gap:12px">
+        <div class="banner">Vos données sont enregistrées sur ce téléphone. <span class="n">17</span></div>
+        <div class="label">En attente</div>
+        <div class="list">
+          <div class="li"><span><b>Clôture INT-2026-0414</b><br><span class="meta">Aujourd'hui 12:31</span></span><span>1,2 Mo</span></div>
+          <div class="li"><span><b>Photos (3)</b><br><span class="meta">Aujourd'hui 12:30</span></span><span>4,1 Mo</span></div>
+        </div>
+        <div class="label">En cours</div>
+        <div class="card" style="gap:6px"><div class="row between"><span class="meta">Compte rendu INT-2026-0415</span><span class="meta">45 %</span></div><div class="barwrap"><i></i></div></div>
+        <div class="label">Échec</div>
+        <div class="card" style="gap:8px">
+          <div class="row between"><span><b>Signature INT-2026-0413</b><br><span class="meta">Motif : session expirée</span></span><span class="chip">!</span></div>
+          <div class="btn sm">Réessayer</div>
+        </div>
+      </div>
+      <div class="foot"><div class="btn fill">Synchroniser maintenant <span class="n">18</span></div><div class="note" style="text-align:center">Aide : appeler le support au 01 48 00 00 00</div></div>
+    </div>
+  </div>
+
+  <!-- 12 Aide -->
+  <div class="cell">
+    <div class="cap"><b>12 · Aide et paramètres</b><span>S11</span></div>
+    <div class="frame">
+      <div class="sb"><span>17:02</span><span>▮▮▮ ⌁ ▰</span></div>
+      <div class="bar"><div class="back"></div><h2>Aide</h2></div>
+      <div class="body" style="gap:12px">
+        <div class="card"><div class="label">Connecté</div><div class="ttl">Daniel Moreau</div><div class="meta">Matricule T-018 · 5 interventions aujourd'hui</div></div>
+        <div class="label">Les 3 gestes du jour</div>
+        <div class="card" style="gap:10px"><div class="note"><b>1.</b> Touchez la carte du client.</div><div class="note"><b>2.</b> En bas : « Je pars », puis « Je suis sur place ».</div><div class="note"><b>3.</b> Remplissez le compte rendu, puis suivez les étapes jusqu'à « Terminer ».</div></div>
+        <div class="btn sm">Appeler le support</div>
+        <div class="btn sm">Comment fonctionne le mode hors ligne ?</div>
+        <div class="hr"></div>
+        <div class="row between"><span class="meta">Version de l'application</span><span class="meta">0.9.0 (build 12)</span></div>
+        <div class="row between"><span class="meta">Dernière synchronisation</span><span class="meta">Aujourd'hui 08:04</span></div>
+      </div>
+      <div class="foot"><div class="btn ghost">Se déconnecter</div></div>
+    </div>
+  </div>
+
+  <!-- 13 Synchro en cours -->
+  <div class="cell">
+    <div class="cap"><b>13 · État · synchronisation en cours</b><span>E3</span></div>
+    <div class="frame">
+      <div class="sb"><span>17:10</span><span>▮▮▮ ⌁ ▰</span></div>
+      <div class="bar"><div><h2>Synchronisation</h2><div class="meta">Réseau retrouvé</div></div><span class="sp"></span><span class="chip dark">En cours</span></div>
+      <div class="body" style="gap:14px;padding-top:48px">
+        <div class="big" style="font-size:20px">Envoi en cours…</div>
+        <div class="note">2 éléments sur 3. Ne fermez pas l'application.</div>
+        <div class="barwrap" style="height:12px"><i style="width:66%"></i></div>
+        <div class="list">
+          <div class="li"><span>Clôture INT-2026-0414</span><span>✓</span></div>
+          <div class="li"><span>Photos (3)</span><span>✓</span></div>
+          <div class="li"><span>Signature INT-2026-0413</span><span>…</span></div>
+        </div>
+      </div>
+      <div class="foot"><div class="btn ghost">Lancer en arrière-plan</div></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="legend">
+  <b>Légende des repères</b><br>
+  <b>1</b> Saisie au clavier numérique, 18 px minimum · <b>2</b> Bouton primaire unique, 64 px de haut · <b>3</b> Bandeau hors ligne global, non fermable ·
+  <b>4</b> Carte = une intervention, triée par heure · <b>5</b> Pas de pagination cachée : la liste reste courte (max 8) ·
+  <b>6</b> Adresse, étage et digicode ensemble · <b>7</b> Une seule action de statut affichée : l'étape suivante ·
+  <b>8</b> Confirmation explicite d'une action qui sort l'intervention de la liste · <b>9</b> Pièces sans prix (retour client) ·
+  <b>10</b> Fil d'étapes à 4 points visible · <b>11</b> Appareil photo natif, pas d'aperçu intermédiaire · <b>12</b> Zone de signature ≥ 300 px de haut ·
+  <b>13</b> Signature validée seulement après un tracé non vide · <b>14</b> Alerte hors ligne répétée au moment critique ·
+  <b>15</b> Action irréversible (RG01) · <b>16</b> Retour à la racine, jamais au récapitulatif · <b>17</b> Rassurer : rien n'est perdu ·
+  <b>18</b> Reprise manuelle possible, sans attendre le réseau.<br><br>
+  <b>Écrans non dessinés ici :</b> erreur d'identifiants (état de S1), échec de synchronisation détaillé (état de S10), confirmation après absence (message sur S2) — voir `04-maquette-haute-fidelite.html`.
+</div>
+
+</body>
+</html>
