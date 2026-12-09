@@ -158,7 +158,10 @@ export function RecapScreen({ route, navigation }: Props) {
           onPress={() => navigation.navigate('Report', { id: intervention.id })}
         />
         <CheckRow
-          ok={!!signature && (signature.refus ? signature.motifRefus!.length >= 10 : signature.imageBase64.length > 0)}
+          ok={
+            !!signature &&
+            (signature.refus ? (signature.motifRefus ?? '').length >= 10 : signature.imageBase64.length > 0)
+          }
           label="Signature du client"
           detail={
             !signature

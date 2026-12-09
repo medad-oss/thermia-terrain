@@ -7,10 +7,7 @@
  */
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import NetInfo from '@react-native-community/netinfo';
-import {
-  fetchJournee,
-  fetchIntervention,
-} from '../services/api';
+import { ApiError, fetchJournee, fetchIntervention } from '../services/api';
 import { isSessionValid, signIn, signOut } from '../services/auth';
 import { notifierDepart } from '../services/notifications';
 import { supprimerPhoto } from '../services/photos';
@@ -221,6 +218,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (!silencieux) afficherMessage('Journée à jour.');
         void synchroniser();
       } catch (error) {
+        // RG14 : jeton expiré ou invalide → retour à la connexion, données locales conservées.
+        if (error instanceof ApiError && error.status === 401) {
+          await signOut();
+          sessionRef.current = null;
+          setSession(null);
+          interventionsRef.current = [];
+          setInterventions([]);
+          afficherMessage('Session expirée. Reconnectez-vous.');
+          return;
+        }
         const messageErreur = error instanceof Error ? error.message : 'Serveur injoignable';
         setErreur(`Journée non actualisée : ${messageErreur}`);
       }
@@ -234,7 +241,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       sessionRef.current = nouvelle;
       setSession(nouvelle);
       setPret(true);
-      const cache = await cacheStore.get();
+      // RG02 : ne jamais réutiliser le cache d'un autre technicien.
+      const cache = (await cacheStore.get()).filter((i) => i.technicienId === nouvelle.technicien.id);
       remplacerInterventions(cache);
       await draftStore.clear('');
       await rafraichir(true);
@@ -264,8 +272,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         readJson<string | null>(KEYS.lastSync, null),
       ]);
       if (!actif) return;
-      interventionsRef.current = cache;
-      setInterventions(cache);
+      const cacheAutorise = sauvee ? cache.filter((i) => i.technicienId === sauvee.technicien.id) : [];
+      interventionsRef.current = cacheAutorise;
+      setInterventions(cacheAutorise);
       setPieces(piecesCache);
       queueRef.current = file;
       setQueue(file);

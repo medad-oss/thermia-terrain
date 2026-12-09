@@ -126,14 +126,23 @@ export function SignatureScreen({ route, navigation }: Props) {
       sousTitre={nomDefaut ? `Client : ${nomDefaut}` : undefined}
       onRetour={() => navigation.goBack()}
       pied={
-        <Button
-          label={refus ? 'Enregistrer le refus' : 'Valider la signature'}
-          icone={refus ? 'alert-circle-outline' : 'checkmark-circle-outline'}
-          onPress={refus ? enregistrerRefus : valider}
-          desactive={!modifiable || signatureExistante?.refus === false || charge}
-          charge={charge}
-          testID="valider-signature"
-        />
+        signatureExistante ? (
+          <Button
+            label="Continuer vers le récapitulatif"
+            icone="arrow-forward-circle-outline"
+            onPress={() => navigation.navigate('Recap', { id: intervention.id })}
+            testID="signature-continuer"
+          />
+        ) : (
+          <Button
+            label={refus ? 'Enregistrer le refus' : 'Valider la signature'}
+            icone={refus ? 'alert-circle-outline' : 'checkmark-circle-outline'}
+            onPress={refus ? enregistrerRefus : valider}
+            desactive={!modifiable || charge}
+            charge={charge}
+            testID="valider-signature"
+          />
+        )
       }
     >
       {erreur ? <Banner ton="erreur" texte={erreur} onFermer={() => setErreur(null)} /> : null}
