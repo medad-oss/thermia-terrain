@@ -1,0 +1,49 @@
+{
+  "expo": {
+    "name": "Thermia Terrain",
+    "slug": "thermia-terrain",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "thermia",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0F2A43"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "fr.thermia.terrain",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Thermia Terrain utilise l’appareil photo pour photographier les interventions.",
+        "NSPhotoLibraryUsageDescription": "Thermia Terrain lit vos photos de chantier pour les joindre à une intervention."
+      }
+    },
+    "android": {
+      "package": "fr.thermia.terrain",
+      "adaptiveIcon": {
+        "backgroundColor": "#0F2A43",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "permissions": ["CAMERA", "READ_MEDIA_IMAGES"]
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Thermia Terrain joint vos photos de chantier à l’intervention.",
+          "cameraPermission": "Thermia Terrain prend des photos de l’intervention (avant, après, plaque).",
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
+  }
+}
