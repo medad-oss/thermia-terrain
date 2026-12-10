@@ -214,3 +214,28 @@ Les sources sont versionnées et lisibles sans outil :
 - PlantUML : `docs/03-uml/*.puml` (extension VS Code PlantUML ou plantuml.com).
 - Mermaid : intégré dans les `.md` du même dossier (rendu GitHub).
 - Maquettes : `docs/02-maquette 10-12-2026/03-wireframes-basse-fidelite.html` et `04-maquette-haute-fidelite.html` s'ouvrent par double-clic, sans réseau.
+
+---
+
+## 10. Dépôt Git
+
+Le dépôt local est initialisé sur la branche `master`, avec un historique par étape :
+
+| Commit | Contenu |
+| --- | --- |
+| `docs: analyse du besoin, personas, backlog et règles de gestion` | étape 1 |
+| `docs: maquette 390x844, wireframes et revue client` | étape 2 |
+| `docs: diagrammes UML et traçabilité conception-code` | étape 3 |
+| `feat: application Expo TypeScript et API factice` | étape 4 |
+| `docs: instructions de lancement et écarts assumés` | README |
+| `fix: isoler le cache par technicien et gérer la session expirée` | correctifs |
+| `docs: renommer le dossier maquette avec sa date et mettre à jour les liens` | livraison |
+
+Pour publier sur GitHub : créer un dépôt **vide** nommé `thermia-terrain` (sans README ni .gitignore), puis :
+
+```bash
+git remote add origin https://github.com/<ton-compte>/thermia-terrain.git
+git push -u origin master
+```
+
+Git Credential Manager est configuré : la première commande `git push` ouvre une fenêtre de connexion GitHub. Pour utiliser `main` au lieu de `master` : `git branch -M main` avant le `git push -u origin main`.
