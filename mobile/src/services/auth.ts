@@ -2,7 +2,8 @@
  * Session et connexion — RG14 (jeton 12 h) et RG15 (verrouillage 5 min après 5 échecs).
  */
 import type { Session } from '../domain/models';
-import { login as apiLogin } from './api';
+import { ApiError, login as apiLogin } from './api';
+import { API_BASE_URL } from './config';
 import { KEYS, readJson, remove, sessionStore, writeJson } from './storage';
 
 export const SESSION_DUREE_MS = 12 * 60 * 60 * 1000;
@@ -60,10 +61,18 @@ export async function signIn(technicienId: string, codePin: string): Promise<Ses
     const etat = await tentatives();
     const echecs = etat.echecs + 1;
     const message = error instanceof Error ? error.message : 'Connexion impossible';
-    const estIdentifiants = /identifiant|code|pin/i.test(message);
+    // Seul un 401 est un refus d'identifiants ; le reste est un problème serveur ou réseau.
+    const estIdentifiants = error instanceof ApiError && error.status === 401;
 
     if (!estIdentifiants) {
-      throw new AuthError('Pas de réseau. La première connexion nécessite une connexion internet.', 'RESEAU');
+      const detail =
+        error instanceof ApiError && error.status > 0
+          ? `Le serveur a répondu ${error.status} : ${message}`
+          : `Serveur injoignable (${API_BASE_URL}). Vérifiez que l'API tourne et que le téléphone est sur le même Wi-Fi.`;
+      throw new AuthError(
+        `Pas de réseau. La première connexion nécessite une connexion internet. ${detail}`,
+        'RESEAU',
+      );
     }
 
     if (echecs >= MAX_ESSAIS) {
