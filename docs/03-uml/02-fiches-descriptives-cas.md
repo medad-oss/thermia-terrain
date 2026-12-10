@@ -2,7 +2,7 @@
 
 > Étape 3 · Thermia Terrain
 > Deux fiches détaillées : **UC10 — Clôturer une intervention** et **UC13 — Synchroniser les données**.
-> Elles font référence aux règles de gestion RG01 → RG16 et aux écrans de la maquette (`docs/02-maquette/`).
+> Elles font référence aux règles de gestion RG01 → RG16 et aux écrans de la maquette (`docs/02-maquette 10-12-2026/`).
 
 ---
 
@@ -169,5 +169,5 @@ RG02 (accès limité au technicien affecté), RG04 (transitions autorisées), RG
 | Enchaînement clôture → file → envoi | `06-diagramme-sequence` |
 | Effets sur les statuts | `05-diagramme-etats-transitions` (T4, RG01) |
 | Données et multiplicités | `04-diagramme-classes` |
-| Écrans et états visuels | `docs/02-maquette/` (récapitulatif, file de synchronisation, bandeau hors ligne) |
+| Écrans et états visuels | `docs/02-maquette 10-12-2026/` (récapitulatif, file de synchronisation, bandeau hors ligne) |
 | Traçabilité vers le code | `07-coherence-conception-code.md` |

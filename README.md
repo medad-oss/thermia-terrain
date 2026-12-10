@@ -7,7 +7,7 @@ Ce dépôt contient les quatre étapes du cas pratique CDA :
 | Étape | Livrable | Emplacement |
 | --- | --- | --- |
 | 1 — Analyse | questions d'entretien, compte rendu, personas, backlog (16 US), 16 règles de gestion, exigences non fonctionnelles | [`docs/01-analyse/`](docs/01-analyse/) |
-| 2 — Maquette | arborescence et parcours, charte, wireframes, maquette cliquable 390 × 844, revue client | [`docs/02-maquette/`](docs/02-maquette/) |
+| 2 — Maquette | arborescence et parcours, charte, wireframes, maquette cliquable 390 × 844, revue client | [`docs/02-maquette 10-12-2026/`](docs/02-maquette%2010-12-2026/) |
 | 3 — UML | cas d'utilisation, 2 fiches, activité, classes, états-transitions, séquence, traçabilité | [`docs/03-uml/`](docs/03-uml/) |
 | 4 — Développement | application Expo + API json-server + tests | [`mobile/`](mobile/) · [`api/`](api/) |
 
@@ -213,4 +213,4 @@ Les sources sont versionnées et lisibles sans outil :
 
 - PlantUML : `docs/03-uml/*.puml` (extension VS Code PlantUML ou plantuml.com).
 - Mermaid : intégré dans les `.md` du même dossier (rendu GitHub).
-- Maquettes : `docs/02-maquette/03-wireframes-basse-fidelite.html` et `04-maquette-haute-fidelite.html` s'ouvrent par double-clic, sans réseau.
+- Maquettes : `docs/02-maquette 10-12-2026/03-wireframes-basse-fidelite.html` et `04-maquette-haute-fidelite.html` s'ouvrent par double-clic, sans réseau.

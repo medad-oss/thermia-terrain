@@ -1,7 +1,7 @@
 # Étape 3 — Diagrammes UML · Thermia Terrain
 
 Sources des diagrammes du MVP, versionnées avec le projet (PlantUML + Mermaid).
-Chaque diagramme est cohérent avec la maquette (`docs/02-maquette/`) et le backlog (`docs/01-analyse/`).
+Chaque diagramme est cohérent avec la maquette (`docs/02-maquette 10-12-2026/`) et le backlog (`docs/01-analyse/`).
 
 | Fichier | Diagramme | Ce qu'il montre |
 | --- | --- | --- |

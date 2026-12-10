@@ -1,5 +1,5 @@
 /**
- * Thème Thermia Terrain — aligné sur docs/02-maquette/02-charte-graphique.md
+ * Thème Thermia Terrain — aligné sur docs/02-maquette 10-12-2026/02-charte-graphique.md
  * Une seule source de vérité pour les couleurs, espacements et tailles tactiles.
  */
 import { TextStyle } from 'react-native';
