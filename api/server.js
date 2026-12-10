@@ -20,6 +20,8 @@ const DB_PATH = path.join(__dirname, 'db.json');
 const SECRET = process.env.THERMIA_SECRET || 'thermia-demo-secret';
 // Port explicite : PORT est parfois déjà utilisé par l'environnement de l'IDE.
 const PORT = Number(process.env.THERMIA_API_PORT || 3000);
+// 0.0.0.0 : le téléphone doit joindre l'API par l'adresse du poste sur le Wi-Fi.
+const HOST = process.env.THERMIA_API_HOST || '0.0.0.0';
 
 const TRANSITIONS = {
   planifiee: ['en_route', 'client_absent'],
@@ -354,8 +356,15 @@ server.post('/sync', (req, res) => {
 
 server.use(router);
 
-server.listen(PORT, '127.0.0.1', () => {
-  console.log(`API Thermia Terrain : http://127.0.0.1:${PORT}`);
+server.listen(PORT, HOST, () => {
+  console.log(`API Thermia Terrain : http://127.0.0.1:${PORT} (écoute ${HOST})`);
+  for (const interfaces of Object.values(require('os').networkInterfaces())) {
+    for (const net of interfaces || []) {
+      if (net.family === 'IPv4' && !net.internal) {
+        console.log(`  -> aussi joignable sur http://${net.address}:${PORT} (adresse réseau local)`);
+      }
+    }
+  }
   console.log('Comptes de démonstration : T-018 / 1842 · T-027 / 2718 · T-004 / 4004');
   console.log('Données réinitialisées à chaque démarrage (dates relatives à aujourd’hui).');
 });

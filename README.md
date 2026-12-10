@@ -25,7 +25,7 @@ npm install
 npm start
 ```
 
-L'API écoute sur `http://127.0.0.1:3000` (port modifiable avec `THERMIA_API_PORT`). Les dates du jeu de données sont **relatives au jour de lancement** : les interventions sont toujours « aujourd'hui », hier ou demain. Les données sont en mémoire : un redémarrage remet le jeu de démonstration à zéro.
+L'API écoute sur `http://127.0.0.1:3000` (port modifiable avec `THERMIA_API_PORT`). Elle écoute aussi sur le réseau local (`0.0.0.0`, adresse modifiable avec `THERMIA_API_HOST`) : c'est indispensable pour que le téléphone la joigne. Au démarrage, elle affiche ses adresses locales, par exemple `http://192.168.1.25:3000`. Les dates du jeu de données sont **relatives au jour de lancement** : les interventions sont toujours « aujourd'hui », hier ou demain. Les données sont en mémoire : un redémarrage remet le jeu de démonstration à zéro.
 
 Comptes de démonstration (matricule / code PIN) :
 
@@ -57,6 +57,7 @@ Notes :
 - **iOS Simulator** (macOS) : `http://127.0.0.1:3000`.
 - La **première connexion nécessite le réseau** (le jeton vient de l'API). Ensuite, la journée et les saisies restent disponibles hors ligne.
 - La signature tactile utilise `react-native-signature-canvas`. Sur le **web**, un bouton « signature de démonstration » remplace le pad (pas de WebView).
+- **Connexion refusée sur le téléphone** : la ligne `Serveur : …` en bas de l'écran de connexion doit afficher l'adresse du poste sur le Wi-Fi (`http://192.168.x.x:3000`), jamais `127.0.0.1` ni `10.0.2.2`. Vérifier que l'API tourne et que le téléphone est sur le même réseau, puis forcer l'URL avec `EXPO_PUBLIC_API_URL`.
 
 ### 1.3 Tests
 
