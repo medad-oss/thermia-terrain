@@ -12,7 +12,7 @@ import { EmptyState } from '../components/EmptyState';
 import { InterventionCard } from '../components/InterventionCard';
 import { useApp } from '../store/AppContext';
 import type { RootStackParamList } from '../navigation/types';
-import { formatDateLongue, depuis, todayISO } from '../domain/format';
+import { formatDateLongueCapitalisee, todayISO } from '../domain/format';
 import { isEnCours, isTerminal } from '../domain/statuts';
 import type { Intervention } from '../domain/models';
 import { colors, font, spacing } from '../theme';
@@ -21,14 +21,10 @@ export function TodayScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const {
     interventions,
-    session,
     rafraichir,
-    derniereMaj,
-    enAttente,
     queue,
     message,
     erreur,
-    enLigne,
     pret,
     viderMessage,
   } = useApp();
@@ -54,13 +50,12 @@ export function TodayScreen() {
 
   const ouvrir = (id: string) => navigation.navigate('Intervention', { id });
 
-  const prenom = session?.technicien.prenom ?? '';
   const nombre = interventions.length;
 
   return (
     <Screen
       titre="Aujourd’hui"
-      sousTitre={`${formatDateLongue(todayISO())} · ${nombre} intervention${nombre > 1 ? 's' : ''}`}
+      sousTitre={`${formatDateLongueCapitalisee(todayISO())} · ${nombre} intervention${nombre > 1 ? 's' : ''}`}
       rafraichissement={rafraichissement}
       onRafraichir={actualiser}
       chargement={!pret && interventions.length === 0}
@@ -68,20 +63,11 @@ export function TodayScreen() {
       {message ? <Banner ton="succes" texte={message} onFermer={viderMessage} /> : null}
       {erreur ? <Banner ton="attention" texte={erreur} onFermer={viderMessage} /> : null}
 
-      <View style={styles.entete}>
-        <Text style={[font.meta, { color: colors.mutedSmall }]}>
-          Bonjour {prenom}. {enAttente > 0 ? `${enAttente} envoi(s) en attente.` : 'Tout est à jour.'}
-        </Text>
-        <Text style={[font.caption, { color: colors.mutedSmall }]}>
-          {derniereMaj ? `Actualisé ${depuis(derniereMaj)}` : enLigne ? '' : 'Données enregistrées sur le téléphone'}
-        </Text>
-      </View>
-
       {nombre === 0 ? (
         <EmptyState
           icone="calendar-outline"
           titre="Aucune intervention aujourd’hui"
-          message="Votre planning est vide pour cette journée. Actualisez si le bureau vient de vous affecter un rendez-vous."
+          message="Le planning est mis à jour par le bureau. Il apparaîtra ici dès qu’il change."
           actionLabel="Actualiser"
           onAction={actualiser}
         />
@@ -114,27 +100,16 @@ export function TodayScreen() {
         </View>
       ) : null}
 
-      <Text style={[font.caption, styles.pied]}>
-        Tirez vers le bas pour actualiser. Vos saisies sont conservées même sans réseau.
-      </Text>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  entete: {
-    gap: 2,
-  },
   section: {
     gap: spacing.md,
     marginTop: spacing.sm,
   },
   sectionTitre: {
     color: colors.primary,
-  },
-  pied: {
-    color: colors.mutedSmall,
-    textAlign: 'center',
-    marginTop: spacing.lg,
   },
 });

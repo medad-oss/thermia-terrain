@@ -38,6 +38,12 @@ export function formatDateLongue(iso: string): string {
   return `${JOURS[date.getDay()]} ${date.getDate()} ${MOIS[date.getMonth()]}`;
 }
 
+/** « Mercredi 9 décembre » — première lettre en capitale, comme la maquette. */
+export function formatDateLongueCapitalisee(iso: string): string {
+  const texte = formatDateLongue(iso);
+  return texte.charAt(0).toUpperCase() + texte.slice(1);
+}
+
 export function formatHeure(isoDateTime: string): string {
   const date = new Date(isoDateTime);
   if (Number.isNaN(date.getTime())) return '--:--';

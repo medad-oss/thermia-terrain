@@ -10,8 +10,9 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Screen } from '../components/Screen';
 import { Button } from '../components/Button';
 import { Banner } from '../components/Banner';
-import { Card, SectionCard } from '../components/Card';
+import { Etape } from '../components/Etape';
 import { Field } from '../components/Field';
+import { Card, SectionCard } from '../components/Card';
 import { Stepper } from '../components/Stepper';
 import { useApp } from '../store/AppContext';
 import type { RootStackParamList } from '../navigation/types';
@@ -163,7 +164,7 @@ export function ReportScreen({ route, navigation }: Props) {
       })),
       enregistreLe: new Date().toISOString(),
     });
-    navigation.navigate('Photos', { id: intervention.id });
+    navigation.navigate('Photos', { id: intervention.id, type: 'apres' });
   };
 
   if (!intervention) {
@@ -183,15 +184,20 @@ export function ReportScreen({ route, navigation }: Props) {
       onRetour={() => navigation.goBack()}
       pied={
         <Button
-          label="Continuer vers les photos"
-          icone="camera-outline"
+          label="Continuer"
+          icone="arrow-forward"
           onPress={continuer}
           desactive={!valide || !modifiable}
-          aide="Passe à l’étape des photos"
+          aide="Passe à la photo après"
           testID="continuer-photos"
         />
       }
     >
+      <Etape
+        numero={2}
+        titre="Compte rendu"
+        detail={intervention.client ? `${intervention.client.prenom} ${intervention.client.nom}` : undefined}
+      />
       {!modifiable ? (
         <Banner ton="info" texte="Intervention terminée : le compte rendu est en lecture seule." />
       ) : null}
@@ -240,8 +246,8 @@ export function ReportScreen({ route, navigation }: Props) {
       </SectionCard>
 
       <SectionCard titre="Durée réelle" icone="timer-outline">
-        <Text style={[font.meta, { color: colors.mutedSmall }]}>
-          Durée sur place : {formatDuree(duree)}
+        <Text style={[font.meta, { color: colors.muted }]}>
+          Durée : {formatDuree(duree)}, calculée à partir du démarrage.
         </Text>
         <Stepper
           label="durée en minutes"
@@ -256,10 +262,10 @@ export function ReportScreen({ route, navigation }: Props) {
 
       <SectionCard titre="Pièces utilisées" icone="cube-outline">
         <Field
-          label="Rechercher une pièce"
+          label="Ajouter une pièce"
           valeur={recherche}
           onChangeText={setRecherche}
-          placeholder="Nom ou référence (exemple : circulateur)"
+          placeholder="Nom ou référence (exemple : joint de brûleur)"
           editable={modifiable}
           aide="Tapez au moins 2 caractères."
         />

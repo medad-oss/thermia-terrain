@@ -3,7 +3,7 @@
  * RG15 : verrouillage 5 minutes après 5 codes erronés. La première connexion exige le réseau.
  */
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Linking, Platform, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen } from '../components/Screen';
 import { Button } from '../components/Button';
@@ -58,7 +58,9 @@ export function LoginScreen() {
         <View style={styles.entete}>
           <Ionicons name="flame" size={56} color={colors.action} />
           <Text style={styles.marque}>Thermia Terrain</Text>
-          <Text style={[font.meta, styles.slogan]}>Vos interventions, sans papier.</Text>
+          <Text style={[font.meta, styles.slogan]}>
+            Connectez-vous pour voir vos interventions du jour.
+          </Text>
         </View>
 
         <View style={styles.carte}>
@@ -92,9 +94,15 @@ export function LoginScreen() {
             testID="bouton-connexion"
           />
           <Button label="Remplir le compte de démonstration" onPress={remplirDemo} variante="ghost" />
+          <Button
+            label="Appeler le bureau"
+            onPress={() => void Linking.openURL('tel:0148203310')}
+            variante="secondary"
+            icone="call-outline"
+          />
 
           <Text style={[font.caption, styles.demo]}>
-            Démonstration : matricule T-018, code 1842. Besoin d’aide ? Appelez le bureau au 01 48 20 33 10.
+            Démonstration : matricule T-018, code 1842. Bureau : 01 48 20 33 10.
           </Text>
         </View>
 

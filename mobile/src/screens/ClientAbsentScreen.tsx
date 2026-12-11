@@ -3,18 +3,20 @@
  * depuis la liste (revue client #1). Motif et commentaire obligatoires (RG07).
  */
 import React, { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Screen } from '../components/Screen';
 import { Button } from '../components/Button';
 import { Banner } from '../components/Banner';
 import { Field } from '../components/Field';
-import { SectionCard } from '../components/Card';
+import { Card, SectionCard } from '../components/Card';
+import { PLANIFICATEUR, formaterTelephone } from '../services/bureau';
 import { useApp } from '../store/AppContext';
 import type { RootStackParamList } from '../navigation/types';
 import type { Photo } from '../domain/models';
 import { validateAbsence } from '../domain/rules';
+import { formatCreneau } from '../domain/format';
 import { conserverPhoto, demanderPermission, prendrePhoto } from '../services/photos';
 import { colors, font, radius, spacing } from '../theme';
 
@@ -44,6 +46,12 @@ export function ClientAbsentScreen({ route, navigation }: Props) {
       </Screen>
     );
   }
+
+  const appelerPlanificateur = async () => {
+    const ok = await Linking.canOpenURL(`tel:${PLANIFICATEUR.telephone.replace(/\s/g, '')}`);
+    if (ok) await Linking.openURL(`tel:${PLANIFICATEUR.telephone.replace(/\s/g, '')}`);
+    else setErreur(`Appelez le bureau au ${formaterTelephone(PLANIFICATEUR.telephone)}.`);
+  };
 
   const ajouterPhotoPorte = async () => {
     setErreur(null);
@@ -100,7 +108,7 @@ export function ClientAbsentScreen({ route, navigation }: Props) {
   return (
     <Screen
       titre="Client absent"
-      sousTitre={intervention.client ? `${intervention.client.prenom} ${intervention.client.nom}` : undefined}
+      sousTitre={`${intervention.client ? `${intervention.client.prenom} ${intervention.client.nom}` : intervention.reference} · ${formatCreneau(intervention.creneauDebut)}`}
       onRetour={() => navigation.goBack()}
       pied={
         <Button
@@ -114,10 +122,29 @@ export function ClientAbsentScreen({ route, navigation }: Props) {
       }
     >
       {erreur ? <Banner ton="erreur" texte={erreur} onFermer={() => setErreur(null)} /> : null}
-      <Banner
-        ton="attention"
-        texte="Signalez l’absence avec précision : le client ne sera pas facturé et le rendez-vous sera replanifié."
-      />
+
+      <Card style={styles.planificateur}>
+        <Text style={[font.body, { color: colors.text }]}>
+          Appelez le planificateur. Il prend en charge l’intervention et convient d’un nouveau rendez-vous avec le client.
+        </Text>
+        <View style={styles.planificateurLigne}>
+          <View style={styles.planificateurIcone}>
+            <Ionicons name="headset-outline" size={22} color={colors.primary} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[font.caption, { color: colors.muted }]}>Planificateur de garde</Text>
+            <Text style={[font.bodyStrong, { color: colors.text }]}>
+              {PLANIFICATEUR.prenom} {PLANIFICATEUR.nom}
+            </Text>
+          </View>
+        </View>
+        <Button
+          label="Appeler le planificateur"
+          variante="secondary"
+          icone="call-outline"
+          onPress={appelerPlanificateur}
+        />
+      </Card>
 
       <SectionCard titre="Motif" icone="list-outline">
         {MOTIFS.map((option) => {
@@ -199,6 +226,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
+  },
+  planificateur: {
+    gap: spacing.md,
+  },
+  planificateurLigne: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  planificateurIcone: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.actionBg,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   note: {
     flexDirection: 'row',

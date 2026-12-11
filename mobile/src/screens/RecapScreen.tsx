@@ -1,6 +1,6 @@
 /**
- * S8 — Récapitulatif avant clôture (US10).
- * Contrôles : compte rendu (RG05), signature (RG06), photos et pièces (informatifs).
+ * Étape 5 — récapitulatif avant clôture (US10).
+ * Contrôles : compte rendu (RG05), photos (2 obligatoires), signature (RG06).
  * La clôture hors ligne est acceptée : elle part dans la file de synchronisation.
  */
 import React, { useEffect, useState } from 'react';
@@ -10,13 +10,14 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Screen } from '../components/Screen';
 import { Button } from '../components/Button';
 import { Banner } from '../components/Banner';
-import { Card, InfoRow, SectionCard } from '../components/Card';
+import { Card } from '../components/Card';
 import { CheckRow } from '../components/CheckRow';
+import { Etape } from '../components/Etape';
 import { useApp } from '../store/AppContext';
 import type { RootStackParamList } from '../navigation/types';
 import type { CompteRendu } from '../domain/models';
 import { validateCloture, validatePhotos, isModifiable, isReportValid } from '../domain/rules';
-import { formatDuree, formatHeure } from '../domain/format';
+import { formatCreneau, formatDuree, formatHeure } from '../domain/format';
 import { colors, font, spacing } from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Recap'>;
@@ -62,14 +63,14 @@ export function RecapScreen({ route, navigation }: Props) {
 
   const signature = intervention.signature;
   const photos = intervention.photos ?? [];
-  const photoAvant = photos.some((p) => p.type === 'avant');
-  const photoApres = photos.some((p) => p.type === 'apres');
-  // 2 photos obligatoires : une avant l'intervention, une après.
+  const photoAvant = photos.find((p) => p.type === 'avant');
+  const photoApres = photos.find((p) => p.type === 'apres');
   const manques = [...validateCloture({ compteRendu, signature }), ...validatePhotos(photos)];
   const dejaTerminee = intervention.statut === 'terminee';
   const modifiable = isModifiable(intervention.statut);
   const rapportOk = compteRendu ? isReportValid(compteRendu.travauxRealises, compteRendu.dureeReelleMin) : false;
   const enAttenteIci = queue.filter((m) => m.interventionId === intervention.id && m.statut !== 'echec').length;
+  const signatureOk = !!signature && (signature.refus ? (signature.motifRefus ?? '').length >= 10 : signature.imageBase64.length > 0);
 
   const terminer = async () => {
     if (!compteRendu || !signature) return;
@@ -85,10 +86,13 @@ export function RecapScreen({ route, navigation }: Props) {
     }
   };
 
+  const client = intervention.client ? `${intervention.client.prenom} ${intervention.client.nom}` : intervention.reference;
+  const pieces = compteRendu?.lignes.length ?? 0;
+
   return (
     <Screen
       titre="Récapitulatif"
-      sousTitre={intervention.reference}
+      sousTitre={`${client} · ${formatCreneau(intervention.creneauDebut)}`}
       onRetour={() => navigation.goBack()}
       pied={
         !dejaTerminee && modifiable ? (
@@ -99,20 +103,30 @@ export function RecapScreen({ route, navigation }: Props) {
               onPress={terminer}
               desactive={manques.length > 0}
               charge={charge}
-              aide={
-                manques.length > 0
-                  ? manques[0].message
-                  : 'Enregistre la clôture et envoie le dossier au bureau'
-              }
+              aide={manques.length > 0 ? manques[0].message : 'Enregistre la clôture et envoie le dossier au bureau'}
               testID="terminer-intervention"
             />
             {manques.length > 0 ? (
               <Text style={[font.caption, styles.bloque]}>{manques[0].message}</Text>
             ) : null}
+            <Button
+              label="Modifier"
+              variante="secondary"
+              icone="create-outline"
+              onPress={() => navigation.navigate('Report', { id: intervention.id })}
+            />
           </>
-        ) : undefined
+        ) : (
+          <Button
+            label="Retour à mes interventions"
+            icone="list-outline"
+            onPress={() => navigation.popTo('Today')}
+          />
+        )
       }
     >
+      <Etape numero={5} titre="Récapitulatif" detail={`${client} · ${formatCreneau(intervention.creneauDebut)}`} />
+
       {erreur ? <Banner ton="erreur" texte={erreur} onFermer={() => setErreur(null)} /> : null}
       {!enLigne ? (
         <Banner
@@ -123,111 +137,49 @@ export function RecapScreen({ route, navigation }: Props) {
       {dejaTerminee ? (
         <Banner ton="succes" texte="Cette intervention est déjà clôturée. Les informations sont en lecture seule." />
       ) : null}
-      {!dejaTerminee && enAttenteIci > 0 ? (
-        <Banner ton="info" texte={`${enAttenteIci} envoi(s) en attente pour cette intervention.`} />
-      ) : null}
 
-      <SectionCard titre="Contrôles avant clôture" icone="shield-checkmark-outline">
+      <Card>
+        <CheckRow
+          ok={!!photoAvant}
+          label="Photo avant"
+          detail={photoAvant ? `Prise à ${formatHeure(photoAvant.priseLe)}` : 'Obligatoire : prenez la photo avant.'}
+          onPress={() => navigation.navigate('Photos', { id: intervention.id, type: 'avant' })}
+        />
         <CheckRow
           ok={rapportOk}
           label="Compte rendu"
           detail={
             rapportOk
-              ? `${compteRendu?.travauxRealises.length ?? 0} caractères, durée ${formatDuree(compteRendu?.dureeReelleMin ?? 0)}.`
+              ? `${pieces} pièce${pieces > 1 ? 's' : ''} · ${formatDuree(compteRendu?.dureeReelleMin ?? 0)}`
               : 'Travaux réalisés (10 caractères) et durée réelle obligatoires.'
           }
           onPress={() => navigation.navigate('Report', { id: intervention.id })}
         />
         <CheckRow
-          ok={photoAvant && photoApres}
-          label="Photos avant et après"
-          detail={
-            photoAvant && photoApres
-              ? `${photos.length} photo(s) rattachée(s), dont une avant et une après.`
-              : `Obligatoire : ${photoAvant ? 'photo avant prise' : 'photo avant manquante'} · ${photoApres ? 'photo après prise' : 'photo après manquante'}.`
-          }
-          onPress={() => navigation.navigate('Photos', { id: intervention.id })}
+          ok={!!photoApres}
+          label="Photo après"
+          detail={photoApres ? `Prise à ${formatHeure(photoApres.priseLe)}` : 'Obligatoire : prenez la photo après.'}
+          onPress={() => navigation.navigate('Photos', { id: intervention.id, type: 'apres' })}
         />
         <CheckRow
-          ok={(compteRendu?.lignes.length ?? 0) > 0}
-          attention={(compteRendu?.lignes.length ?? 0) === 0}
-          label="Pièces utilisées"
-          detail={
-            (compteRendu?.lignes.length ?? 0) > 0
-              ? `${compteRendu?.lignes.length} ligne(s) de pièces.`
-              : 'Facultatif : aucune pièce déclarée.'
-          }
-          onPress={() => navigation.navigate('Report', { id: intervention.id })}
-        />
-        <CheckRow
-          ok={
-            !!signature &&
-            (signature.refus ? (signature.motifRefus ?? '').length >= 10 : signature.imageBase64.length > 0)
-          }
-          label="Signature du client"
+          ok={signatureOk}
+          label="Signature"
           detail={
             !signature
               ? 'Signature obligatoire (ou refus motivé).'
               : signature.refus
                 ? `Refus motivé par ${signature.nomSignataire}.`
-                : `Signée par ${signature.nomSignataire} à ${formatHeure(signature.signeeLe)}.`
+                : `${signature.nomSignataire}, signée à ${formatHeure(signature.signeeLe)}.`
           }
           onPress={() => navigation.navigate('Signature', { id: intervention.id })}
         />
-      </SectionCard>
-
-      <SectionCard titre="Résumé de l’intervention" icone="document-text-outline">
-        <InfoRow etiquette="Client" valeur={intervention.client ? `${intervention.client.prenom} ${intervention.client.nom}` : undefined} />
-        <InfoRow
-          etiquette="Adresse"
-          valeur={
-            intervention.adresse
-              ? `${intervention.adresse.rue}, ${intervention.adresse.codePostal} ${intervention.adresse.ville}`
-              : undefined
-          }
-        />
-        <InfoRow etiquette="Créneau" valeur={`${intervention.creneauDebut} – ${intervention.creneauFin}`} />
-        <InfoRow etiquette="Travaux" valeur={compteRendu?.travauxRealises} />
-        <InfoRow etiquette="Observations" valeur={compteRendu?.observations || undefined} />
-        <InfoRow etiquette="Durée réelle" valeur={formatDuree(compteRendu?.dureeReelleMin ?? 0)} />
-      </SectionCard>
-
-      {compteRendu && compteRendu.lignes.length > 0 ? (
-        <SectionCard titre="Pièces utilisées" icone="cube-outline">
-          {compteRendu.lignes.map((ligne) => (
-            <Card key={ligne.pieceId} style={styles.piece}>
-              <Text style={[font.body, { color: colors.primary }]}>{ligne.designation}</Text>
-              <Text style={[font.caption, { color: colors.mutedSmall }]}>
-                {ligne.reference} · quantité {ligne.quantite}
-              </Text>
-            </Card>
-          ))}
-          <Text style={[font.caption, { color: colors.mutedSmall, marginTop: spacing.sm }]}>
-            Aucun prix n’est affiché dans l’application : la facturation est faite par le bureau.
-          </Text>
-        </SectionCard>
-      ) : null}
-
-      <SectionCard titre="Notification client" icone="chatbubble-ellipses-outline">
-        {intervention.notificationEnvoyee ? (
-          <InfoRow
-            etiquette="Message « en route »"
-            valeur={`Simulé à ${formatHeure(intervention.notificationEnvoyeeLe ?? '')}`}
-          />
-        ) : (
-          <Text style={[font.meta, { color: colors.mutedSmall }]}>
-            Aucun message « en route » envoyé pour cette intervention.
-          </Text>
-        )}
-        <Text style={[font.caption, { color: colors.mutedSmall }]}>
-          Envoi simulé : aucun SMS réel n’est émis dans cette version (hors périmètre).
-        </Text>
-      </SectionCard>
+      </Card>
 
       <View style={styles.note}>
-        <Ionicons name="lock-closed-outline" size={18} color={colors.mutedSmall} />
+        <Ionicons name="lock-closed-outline" size={18} color={colors.muted} />
         <Text style={[font.caption, styles.noteTexte]}>
-          Après la clôture, l’intervention ne peut plus être modifiée par le technicien (RG01). Une correction passe par le bureau.
+          Une fois terminée, l’intervention ne peut plus être modifiée. Le planificateur la valide, puis le client reçoit
+          son bon par mail.
         </Text>
       </View>
     </Screen>
@@ -239,18 +191,13 @@ const styles = StyleSheet.create({
     color: colors.dangerText,
     textAlign: 'center',
   },
-  piece: {
-    padding: spacing.md,
-    gap: 2,
-    marginBottom: spacing.sm,
-  },
   note: {
     flexDirection: 'row',
     gap: spacing.sm,
     alignItems: 'flex-start',
   },
   noteTexte: {
-    color: colors.mutedSmall,
+    color: colors.muted,
     flex: 1,
   },
 });

@@ -3,7 +3,7 @@
 Les règles de gestion sont la référence unique pour l'application mobile, l'API factice et, plus tard, le back-office. Elles sont numérotées et citées dans le backlog (matrice de couverture) et dans les tests.
 
 Statuts : `planifiee` · `en_route` · `sur_place` · `terminee` · `client_absent`.
-Libellés affichés : Planifiée · En route · Sur place · Terminée · Client absent.
+Libellés affichés : À faire · En route · Sur place · Terminée · Client absent.
 
 Légende « Appliquée dans » : **App** = application mobile, **API** = API factice / contrôle serveur, **BO** = back-office (hors périmètre, simulé).
 

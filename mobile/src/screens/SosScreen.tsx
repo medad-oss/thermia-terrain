@@ -73,7 +73,7 @@ export function SosScreen() {
   };
 
   return (
-    <Screen titre="SOS" sousTitre="Planificateur de garde" raccourcis={false}>
+    <Screen titre="Signaler une panne" sousTitre="Planificateur de garde" raccourcis={false}>
       {!enLigne ? (
         <Banner
           ton="attention"
@@ -167,6 +167,7 @@ export function SosScreen() {
               desactive={!choisie || message.trim().length < MIN_MESSAGE}
               aide="Envoie le message et la position actuelle au planificateur"
             />
+            <Button label="Annuler" variante="ghost" onPress={() => setMessage('')} />
             {enAttente > 0 ? (
               <Text style={[font.caption, { color: colors.mutedSmall }]}>
                 {enAttente} envoi(s) déjà en attente sur ce téléphone. Voir l’onglet Synchronisation.

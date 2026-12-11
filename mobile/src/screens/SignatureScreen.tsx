@@ -11,6 +11,7 @@ import { Button } from '../components/Button';
 import { Banner } from '../components/Banner';
 import { Field } from '../components/Field';
 import { SectionCard } from '../components/Card';
+import { Etape } from '../components/Etape';
 import { useApp } from '../store/AppContext';
 import type { RootStackParamList } from '../navigation/types';
 import { isModifiable } from '../domain/rules';
@@ -122,7 +123,7 @@ export function SignatureScreen({ route, navigation }: Props) {
 
   return (
     <Screen
-      titre="Signature"
+      titre="Signature du client"
       sousTitre={nomDefaut ? `Client : ${nomDefaut}` : undefined}
       onRetour={() => navigation.goBack()}
       pied={
@@ -146,6 +147,9 @@ export function SignatureScreen({ route, navigation }: Props) {
       }
     >
       {erreur ? <Banner ton="erreur" texte={erreur} onFermer={() => setErreur(null)} /> : null}
+
+      <Etape numero={4} titre="Signature du client" detail="Signez ici avec le doigt" />
+
       {!modifiable ? <Banner ton="info" texte="Intervention terminée : la signature est en lecture seule." /> : null}
       {signatureExistante && !signatureExistante.refus ? (
         <Banner ton="succes" texte={`Signature déjà recueillie le ${new Date(signatureExistante.signeeLe).toLocaleString('fr-FR')}.`} />
@@ -220,6 +224,12 @@ export function SignatureScreen({ route, navigation }: Props) {
           </>
         )}
       </SectionCard>
+
+      {!refus ? (
+        <Text style={[font.caption, { color: colors.muted }]}>
+          Le client recevra son bon d’intervention par mail.
+        </Text>
+      ) : null}
 
       {!refus ? (
         <Button

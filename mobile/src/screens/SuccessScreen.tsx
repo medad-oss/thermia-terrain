@@ -1,4 +1,4 @@
-/** S9 — Clôture réussie : rassure et indique si l'envoi est en attente. */
+/** Étape finale — intervention terminée, en attente de validation par le planificateur. */
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,7 +9,6 @@ import { Banner } from '../components/Banner';
 import { Card } from '../components/Card';
 import { useApp } from '../store/AppContext';
 import type { RootStackParamList } from '../navigation/types';
-import { formatCreneau } from '../domain/format';
 import { colors, font, spacing } from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Success'>;
@@ -21,12 +20,12 @@ export function SuccessScreen({ route, navigation }: Props) {
 
   return (
     <Screen
-      titre="Intervention clôturée"
+      titre="Intervention terminée"
       raccourcis={false}
       pied={
         <>
           <Button
-            label="Retour à ma journée"
+            label="Retour à mes interventions"
             icone="list-outline"
             onPress={() => navigation.popTo('Today')}
             testID="retour-journee"
@@ -36,7 +35,7 @@ export function SuccessScreen({ route, navigation }: Props) {
               label={`Voir les envois en attente (${attente})`}
               variante="secondary"
               icone="cloud-upload-outline"
-              onPress={() => navigation.navigate('SyncQueue')}
+              onPress={() => navigation.navigate('Synchronisation')}
             />
           ) : null}
         </>
@@ -44,33 +43,31 @@ export function SuccessScreen({ route, navigation }: Props) {
     >
       <View style={styles.entete}>
         <Ionicons name="checkmark-circle" size={88} color={colors.success} />
-        <Text style={[font.huge, styles.titre]}>C’est terminé</Text>
-        <Text style={[font.body, styles.sousTitre]}>
-          {intervention?.reference ?? 'Intervention'} ·{' '}
-          {intervention?.client ? `${intervention.client.prenom} ${intervention.client.nom}` : ''}
-        </Text>
-        {intervention ? (
-          <Text style={[font.meta, { color: colors.mutedSmall }]}>
-            Créneau {formatCreneau(intervention.creneauDebut)} – {formatCreneau(intervention.creneauFin)}
-          </Text>
-        ) : null}
+        <Text style={[font.display, styles.titre]}>Intervention terminée</Text>
+        <Text style={[font.meta, styles.sousTitre]}>En attente de validation par le planificateur.</Text>
       </View>
 
       {attente > 0 || !enLigne ? (
         <Banner
           ton="attention"
-          texte={`Hors ligne ou envoi en cours : ${attente} envoi(s) sont enregistrés sur le téléphone. Ils partiront au retour du réseau. Vous pouvez continuer votre journée.`}
+          texte={`${attente} envoi(s) sont enregistrés sur le téléphone. Ils partiront au retour du réseau.`}
         />
       ) : (
-        <Banner ton="succes" texte="Le dossier est envoyé au bureau. Le client peut recevoir son bon d’intervention." />
+        <Banner ton="succes" texte="Le dossier est envoyé au bureau. Le client reçoit son bon d’intervention par mail." />
       )}
 
-      <Card style={styles.recap}>
-        <Text style={[font.subtitle, { color: colors.primary }]}>Et maintenant ?</Text>
-        <Text style={[font.body, { color: colors.primary }]}>
-          Votre intervention apparaît dans « Traitées » sur la liste du jour. Aucun papier à rapporter au bureau.
-        </Text>
+      <Card style={styles.fichier}>
+        <Ionicons name="document-text-outline" size={32} color={colors.primary} />
+        <View style={styles.fichierTextes}>
+          <Text style={[font.bodyStrong, { color: colors.text }]}>Compte rendu.pdf</Text>
+          <Text style={[font.caption, { color: colors.muted }]}>
+            PDF{intervention ? ` · ${intervention.reference}` : ''}
+          </Text>
+        </View>
       </Card>
+      <Text style={[font.caption, styles.aide]}>
+        Le PDF est produit par le bureau. Cette application mobile ne l’ouvre pas encore.
+      </Text>
     </Screen>
   );
 }
@@ -82,13 +79,24 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xl,
   },
   titre: {
-    color: colors.primary,
-  },
-  sousTitre: {
-    color: colors.mutedSmall,
+    color: colors.text,
     textAlign: 'center',
   },
-  recap: {
-    gap: spacing.sm,
+  sousTitre: {
+    color: colors.muted,
+    textAlign: 'center',
+  },
+  fichier: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  fichierTextes: {
+    flex: 1,
+    gap: 2,
+  },
+  aide: {
+    color: colors.muted,
+    textAlign: 'center',
   },
 });

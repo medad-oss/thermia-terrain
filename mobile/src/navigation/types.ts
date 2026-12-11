@@ -14,7 +14,8 @@ export type RootStackParamList = {
   Synchronisation: undefined;
   Intervention: { id: string };
   Report: { id: string };
-  Photos: { id: string };
+  /** Étape 1 (photo avant) ou étape 3 (photo après) du parcours de clôture. */
+  Photos: { id: string; type?: 'avant' | 'apres' };
   Signature: { id: string };
   Recap: { id: string };
   ClientAbsent: { id: string };

@@ -131,6 +131,8 @@ Cinq rubriques, présentes sur tous les écrans connectés (`src/navigation/Root
 
 Chaque onglet garde sa propre pile : la fiche d'une intervention s'ouvre depuis Accueil **ou** depuis Calendrier, et la barre du bas reste visible.
 
+Parcours de clôture en cinq étapes numérotées (`components/Etape.tsx`) : photo avant → compte rendu → photo après → signature → récapitulatif. Le bandeau « Étape N sur 5 » et la barre de progression suivent les maquettes.
+
 Nouveautés fonctionnelles apportées avec les maquettes :
 
 - **Équipe** : un technicien responsable et des assistants sont affichés sur la fiche (`equipe` dans `models.ts`, enrichi par l'API).
@@ -148,10 +150,11 @@ Nouveautés fonctionnelles apportées avec les maquettes :
 | S2 Liste du jour | `Today` | `TodayScreen.tsx` |
 | S3 Fiche intervention | `Intervention` | `InterventionDetailScreen.tsx` |
 | S4 Client absent | `ClientAbsent` | `ClientAbsentScreen.tsx` |
-| S5 Compte rendu et pièces | `Report` | `ReportScreen.tsx` |
-| S6 Photos | `Photos` | `PhotoScreen.tsx` |
-| S7 Signature | `Signature` | `SignatureScreen.tsx` |
-| S8 Récapitulatif | `Recap` | `RecapScreen.tsx` |
+| Étape 1 — Photo avant | `Photos` (`type: 'avant'`) | `PhotoScreen.tsx` |
+| Étape 2 — Compte rendu | `Report` | `ReportScreen.tsx` |
+| Étape 3 — Photo après | `Photos` (`type: 'apres'`) | `PhotoScreen.tsx` |
+| Étape 4 — Signature | `Signature` | `SignatureScreen.tsx` |
+| Étape 5 — Récapitulatif | `Recap` | `RecapScreen.tsx` |
 | S9 Clôture réussie | `Success` | `SuccessScreen.tsx` |
 | S10 File de synchronisation | `SyncQueue` | `SyncQueueScreen.tsx` |
 | S11 Aide | `Help` | `HelpScreen.tsx` |

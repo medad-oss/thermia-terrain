@@ -8,7 +8,7 @@ import type { Statut } from './models';
 export const STATUTS: Statut[] = ['planifiee', 'en_route', 'sur_place', 'terminee', 'client_absent'];
 
 export const STATUT_LABELS: Record<Statut, string> = {
-  planifiee: 'Planifiée',
+  planifiee: 'À faire',
   en_route: 'En route',
   sur_place: 'Sur place',
   terminee: 'Terminée',
@@ -16,7 +16,7 @@ export const STATUT_LABELS: Record<Statut, string> = {
 };
 
 export const STATUT_ICONS: Record<Statut, string> = {
-  planifiee: 'calendar-outline',
+  planifiee: 'ellipse-outline',
   en_route: 'car-outline',
   sur_place: 'hammer-outline',
   terminee: 'checkmark-circle',

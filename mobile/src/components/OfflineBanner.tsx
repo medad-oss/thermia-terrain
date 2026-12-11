@@ -15,8 +15,8 @@ export function OfflineBanner() {
       <View style={[styles.banniere, { backgroundColor: colors.offlineBg }]} accessibilityRole="alert">
         <Ionicons name="cloud-offline-outline" size={22} color={colors.warningText} />
         <Text style={styles.texte}>
-          Hors ligne — vos saisies sont enregistrées sur le téléphone.
-          {enAttente > 0 ? ` ${enAttente} envoi(s) en attente.` : ''}
+          Hors ligne. Vos saisies sont enregistrées.
+          {enAttente > 0 ? ` ${enAttente} en attente d’envoi.` : ''}
         </Text>
       </View>
     );
