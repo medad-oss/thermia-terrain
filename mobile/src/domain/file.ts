@@ -34,6 +34,7 @@ const LABELS: Record<TypeMutation, string> = {
   photo: 'Photo',
   signature: 'Signature client',
   cloture: 'Clôture',
+  sos: 'Alerte SOS',
 };
 
 export function libelleMutation(type: TypeMutation, payload?: Record<string, unknown>): string {

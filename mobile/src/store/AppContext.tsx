@@ -7,7 +7,8 @@
  */
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import NetInfo from '@react-native-community/netinfo';
-import { ApiError, fetchJournee, fetchIntervention } from '../services/api';
+import { ApiError, fetchJournee, fetchIntervention, fetchPlanning } from '../services/api';
+import type { Position } from '../services/localisation';
 import { isSessionValid, signIn, signOut } from '../services/auth';
 import { notifierDepart } from '../services/notifications';
 import { supprimerPhoto } from '../services/photos';
@@ -59,6 +60,8 @@ interface AppContextValue {
   pret: boolean;
   session: Session | null;
   interventions: Intervention[];
+  /** Interventions des jours à venir (onglet Calendrier). */
+  planning: Intervention[];
   pieces: Piece[];
   queue: Mutation[];
   enLigne: boolean;
@@ -71,6 +74,8 @@ interface AppContextValue {
   connexion: (identifiant: string, codePin: string) => Promise<void>;
   deconnexion: () => Promise<void>;
   rafraichir: (silencieux?: boolean) => Promise<void>;
+  rafraichirPlanning: () => Promise<void>;
+  envoyerSos: (id: string, type: 'panne' | 'absent', message: string, position?: Position | null) => Promise<void>;
   lireIntervention: (id: string) => Intervention | undefined;
   changerStatut: (id: string, vers: Statut) => Promise<void>;
   chargerBrouillon: (id: string) => Promise<DraftCompteRendu | null>;
@@ -92,6 +97,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [pret, setPret] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
   const [interventions, setInterventions] = useState<Intervention[]>([]);
+  const [planning, setPlanning] = useState<Intervention[]>([]);
   const [pieces, setPieces] = useState<Piece[]>([]);
   const [queue, setQueue] = useState<Mutation[]>([]);
   const [enLigne, setEnLigne] = useState(true);
@@ -102,6 +108,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [erreur, setErreur] = useState<string | null>(null);
 
   const interventionsRef = useRef<Intervention[]>([]);
+  const planningRef = useRef<Intervention[]>([]);
   const queueRef = useRef<Mutation[]>([]);
   const sessionRef = useRef<Session | null>(null);
   const enLigneRef = useRef(true);
@@ -235,6 +242,41 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [aDesEnvoisEnAttente, afficherMessage, remplacerInterventions, synchroniser],
   );
 
+  /** Onglet Calendrier : rafraîchit les jours à venir et garde le cache hors ligne. */
+  const rafraichirPlanning = useCallback(async () => {
+    const courante = sessionRef.current;
+    if (!courante) return;
+    try {
+      const resultat = await fetchPlanning(courante.token, todayISO());
+      planningRef.current = resultat.interventions;
+      setPlanning(resultat.interventions);
+      void writeJson(KEYS.planning, resultat.interventions);
+    } catch {
+      // Le cache local reste affiché : pas de message d'erreur bloquant.
+    }
+  }, []);
+
+  const envoyerSos = useCallback(
+    async (id: string, type: 'panne' | 'absent', message: string, position?: Position | null) => {
+      const cible = interventionsRef.current.find((i) => i.id === id);
+      if (!cible) throw new RegleError('Intervention introuvable.');
+      await empiler([
+        creerMutation(
+          'sos',
+          id,
+          { type, message, position: position ?? null, horodatageLocal: new Date().toISOString() },
+          type === 'panne' ? `SOS panne · ${cible.reference}` : `SOS client absent · ${cible.reference}`,
+        ),
+      ]);
+      afficherMessage(
+        enLigneRef.current
+          ? 'Position et message envoyés au planificateur.'
+          : 'Message enregistré. Il partira au retour du réseau.',
+      );
+    },
+    [afficherMessage, empiler],
+  );
+
   const connexion = useCallback(
     async (identifiant: string, codePin: string) => {
       const nouvelle = await signIn(identifiant, codePin);
@@ -264,18 +306,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let actif = true;
     (async () => {
-      const [sauvee, cache, file, piecesCache, synchro] = await Promise.all([
+      const [sauvee, cache, file, piecesCache, synchro, planningCache] = await Promise.all([
         sessionStore.get(),
         cacheStore.get(),
         queueStore.get(),
         readJson<Piece[]>(KEYS.pieces, []),
         readJson<string | null>(KEYS.lastSync, null),
+        readJson<Intervention[]>(KEYS.planning, []),
       ]);
       if (!actif) return;
       const cacheAutorise = sauvee ? cache.filter((i) => i.technicienId === sauvee.technicien.id) : [];
       interventionsRef.current = cacheAutorise;
       setInterventions(cacheAutorise);
       setPieces(piecesCache);
+      planningRef.current = planningCache;
+      setPlanning(planningCache);
       queueRef.current = file;
       setQueue(file);
       setDerniereSynchro(synchro);
@@ -314,8 +359,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (pret && session && interventions.length === 0) {
       void rafraichir(true);
+      void rafraichirPlanning();
     }
-  }, [pret, session, interventions.length, rafraichir]);
+  }, [pret, session, interventions.length, rafraichir, rafraichirPlanning]);
 
   useEffect(() => {
     if (derniereSynchro) void writeJson(KEYS.lastSync, derniereSynchro);
@@ -528,6 +574,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       pret,
       session,
       interventions,
+      planning,
       pieces,
       queue,
       enLigne,
@@ -540,6 +587,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       connexion,
       deconnexion,
       rafraichir,
+      rafraichirPlanning,
+      envoyerSos,
       lireIntervention,
       changerStatut,
       chargerBrouillon,
@@ -570,8 +619,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       enLigne,
       enregistrerBrouillon,
       enregistrerSignature,
+      envoyerSos,
       erreur,
       interventions,
+      planning,
       lireIntervention,
       message,
       pieces,
@@ -579,6 +630,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       purgerCache,
       queue,
       rafraichir,
+      rafraichirPlanning,
       relancer,
       retirerPhoto,
       session,

@@ -46,6 +46,9 @@ export function Screen({
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { enAttente, synchronisation } = useApp();
   const insets = useSafeAreaInsets();
+  // Dans un onglet, la barre du bas gère déjà la zone sûre : pas de marge en double.
+  const dansOnglets = Boolean(navigation.getParent());
+  const margeBas = dansOnglets ? spacing.lg : insets.bottom + spacing.lg;
 
   return (
     <View style={styles.ecran}>
@@ -82,9 +85,9 @@ export function Screen({
           {raccourcis ? (
             <View style={styles.actions}>
               <Pressable
-                onPress={() => navigation.navigate('SyncQueue')}
+                onPress={() => navigation.navigate('Synchronisation')}
                 accessibilityRole="button"
-                accessibilityLabel={enAttente > 0 ? `File de synchronisation, ${enAttente} envoi(s) en attente` : 'File de synchronisation'}
+                accessibilityLabel={enAttente > 0 ? `Onglet synchronisation, ${enAttente} envoi(s) en attente` : 'Onglet synchronisation'}
                 style={styles.iconeBouton}
               >
                 <Ionicons
@@ -99,9 +102,9 @@ export function Screen({
                 ) : null}
               </Pressable>
               <Pressable
-                onPress={() => navigation.navigate('Help')}
+                onPress={() => navigation.navigate('Compte')}
                 accessibilityRole="button"
-                accessibilityLabel="Aide et paramètres"
+                accessibilityLabel="Onglet compte"
                 style={styles.iconeBouton}
               >
                 <Ionicons name="help-circle-outline" size={26} color={colors.surface} />
@@ -143,7 +146,7 @@ export function Screen({
       )}
 
       {pied ? (
-        <View style={[styles.pied, { paddingBottom: insets.bottom + spacing.lg }]}>{pied}</View>
+        <View style={[styles.pied, { paddingBottom: margeBas }]}>{pied}</View>
       ) : null}
     </View>
   );

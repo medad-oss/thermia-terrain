@@ -29,7 +29,7 @@ const TYPES: Record<Intervention['type'], string> = {
 };
 
 export function InterventionDetailScreen({ route, navigation }: Props) {
-  const { interventions, queue, changerStatut, enLigne } = useApp();
+  const { interventions, queue, changerStatut, enLigne, session } = useApp();
   const [erreur, setErreur] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
@@ -52,6 +52,13 @@ export function InterventionDetailScreen({ route, navigation }: Props) {
   const adresseComplete = adresse
     ? `${adresse.rue}${adresse.complement ? `, ${adresse.complement}` : ''}, ${adresse.codePostal} ${adresse.ville}`
     : '';
+  // Un seul responsable, des assistants éventuels. Sans équipe serveur : le technicien connecté est responsable.
+  const equipe =
+    intervention.equipe && intervention.equipe.length > 0
+      ? intervention.equipe
+      : session
+        ? [{ technicienId: session.technicien.id, role: 'responsable' as const, technicien: session.technicien }]
+        : [];
 
   const changer = async (vers: Parameters<typeof changerStatut>[1]) => {
     setErreur(null);
@@ -190,6 +197,24 @@ export function InterventionDetailScreen({ route, navigation }: Props) {
         </SectionCard>
       ) : null}
 
+      {equipe.length > 0 ? (
+        <SectionCard titre="Équipe" icone="people-outline">
+          {equipe.map((membre) => {
+            const nom = membre.technicien
+              ? `${membre.technicien.prenom} ${membre.technicien.nom}`
+              : membre.technicienId;
+            const vous = membre.technicienId === session?.technicien.id;
+            return (
+              <InfoRow
+                key={`${membre.technicienId}-${membre.role}`}
+                etiquette={membre.role === 'responsable' ? 'Responsable' : 'Assistant'}
+                valeur={vous ? `${nom} (vous)` : nom}
+              />
+            );
+          })}
+        </SectionCard>
+      ) : null}
+
       {client ? (
         <SectionCard titre="Client" icone="person-outline">
           <InfoRow etiquette="Nom" valeur={`${client.prenom} ${client.nom}`} />
@@ -291,13 +316,22 @@ export function InterventionDetailScreen({ route, navigation }: Props) {
             />
           ))}
           {peutAbsent ? (
-            <Button
-              label="Client absent"
-              variante="dangerOutline"
-              icone="person-remove-outline"
-              onPress={() => navigation.navigate('ClientAbsent', { id: intervention.id })}
-              aide="Signaler que le client est absent"
-            />
+            <>
+              <Button
+                label="Client absent"
+                variante="dangerOutline"
+                icone="person-remove-outline"
+                onPress={() => navigation.navigate('ClientAbsent', { id: intervention.id })}
+                aide="Signaler que le client est absent"
+              />
+              <Button
+                label="Signaler une panne"
+                variante="ghost"
+                icone="alert-circle-outline"
+                onPress={() => navigation.navigate('SOS')}
+                aide="Ouvre l’onglet SOS pour joindre le planificateur"
+              />
+            </>
           ) : null}
         </View>
       ) : null}

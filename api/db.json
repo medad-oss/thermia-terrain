@@ -1,70 +1,457 @@
 {
   "techniciens": [
-    { "id": "T-018", "nom": "Moreau", "prenom": "Daniel", "telephone": "06 11 22 33 44", "codePin": "1842", "actif": true },
-    { "id": "T-027", "nom": "Belkacem", "prenom": "Yanis", "telephone": "06 55 66 77 88", "codePin": "2718", "actif": true },
-    { "id": "T-004", "nom": "Renard", "prenom": "Sophie", "telephone": "06 99 88 77 66", "codePin": "4004", "actif": true },
-    { "id": "T-031", "nom": "Lefeuvre", "prenom": "Marc", "telephone": "06 44 55 66 11", "codePin": "3131", "actif": true }
+    {
+      "id": "T-018",
+      "nom": "Moreau",
+      "prenom": "Daniel",
+      "telephone": "06 11 22 33 44",
+      "codePin": "1842",
+      "actif": true
+    },
+    {
+      "id": "T-027",
+      "nom": "Belkacem",
+      "prenom": "Yanis",
+      "telephone": "06 55 66 77 88",
+      "codePin": "2718",
+      "actif": true
+    },
+    {
+      "id": "T-004",
+      "nom": "Renard",
+      "prenom": "Sophie",
+      "telephone": "06 99 88 77 66",
+      "codePin": "4004",
+      "actif": true
+    },
+    {
+      "id": "T-031",
+      "nom": "Lefeuvre",
+      "prenom": "Marc",
+      "telephone": "06 44 55 66 11",
+      "codePin": "3131",
+      "actif": true
+    }
   ],
   "clients": [
-    { "id": "c01", "nom": "Dubois", "prenom": "Claire", "telephone": "06 12 45 78 90", "email": "claire.dubois@example.com", "typeClient": "particulier" },
-    { "id": "c02", "nom": "Azur Habitat", "prenom": "Syndic", "telephone": "01 48 20 55 12", "email": "ferrand@azur-habitat.fr", "typeClient": "syndic" },
-    { "id": "c03", "nom": "Lemoine", "prenom": "Marc", "telephone": "06 23 34 45 56", "email": "marc.lemoine@example.com", "typeClient": "particulier" },
-    { "id": "c04", "nom": "Bellevue", "prenom": "SCI", "telephone": "01 41 55 22 33", "email": "gestion@sci-bellevue.fr", "typeClient": "syndic" },
-    { "id": "c05", "nom": "Belkacem", "prenom": "Nadia", "telephone": "06 78 90 12 34", "email": "nadia.belkacem@example.com", "typeClient": "particulier" },
-    { "id": "c06", "nom": "Colin", "prenom": "Jean-Pierre", "telephone": "06 34 56 78 12", "email": "jp.colin@example.com", "typeClient": "particulier" },
-    { "id": "c07", "nom": "Diallo", "prenom": "Fatou", "telephone": "06 45 67 89 01", "email": "fatou.diallo@example.com", "typeClient": "particulier" },
-    { "id": "c08", "nom": "Les Tilleuls", "prenom": "Résidence", "telephone": "01 43 22 11 09", "email": "conseil@lestilleuls.fr", "typeClient": "syndic" },
-    { "id": "c09", "nom": "Moreau", "prenom": "Hélène", "telephone": "06 56 78 90 23", "email": "helene.moreau@example.com", "typeClient": "particulier" },
-    { "id": "c10", "nom": "Ferreira", "prenom": "Paulo", "telephone": "06 67 89 01 34", "email": "paulo.ferreira@example.com", "typeClient": "particulier" },
-    { "id": "c11", "nom": "Haddad", "prenom": "Amina", "telephone": "06 78 90 23 45", "email": "amina.haddad@example.com", "typeClient": "particulier" },
-    { "id": "c12", "nom": "Petit", "prenom": "Gérard", "telephone": "06 89 01 34 56", "email": "gerard.petit@example.com", "typeClient": "particulier" }
+    {
+      "id": "c01",
+      "nom": "Dubois",
+      "prenom": "Claire",
+      "telephone": "06 12 45 78 90",
+      "email": "claire.dubois@example.com",
+      "typeClient": "particulier"
+    },
+    {
+      "id": "c02",
+      "nom": "Azur Habitat",
+      "prenom": "Syndic",
+      "telephone": "01 48 20 55 12",
+      "email": "ferrand@azur-habitat.fr",
+      "typeClient": "syndic"
+    },
+    {
+      "id": "c03",
+      "nom": "Lemoine",
+      "prenom": "Marc",
+      "telephone": "06 23 34 45 56",
+      "email": "marc.lemoine@example.com",
+      "typeClient": "particulier"
+    },
+    {
+      "id": "c04",
+      "nom": "Bellevue",
+      "prenom": "SCI",
+      "telephone": "01 41 55 22 33",
+      "email": "gestion@sci-bellevue.fr",
+      "typeClient": "syndic"
+    },
+    {
+      "id": "c05",
+      "nom": "Belkacem",
+      "prenom": "Nadia",
+      "telephone": "06 78 90 12 34",
+      "email": "nadia.belkacem@example.com",
+      "typeClient": "particulier"
+    },
+    {
+      "id": "c06",
+      "nom": "Colin",
+      "prenom": "Jean-Pierre",
+      "telephone": "06 34 56 78 12",
+      "email": "jp.colin@example.com",
+      "typeClient": "particulier"
+    },
+    {
+      "id": "c07",
+      "nom": "Diallo",
+      "prenom": "Fatou",
+      "telephone": "06 45 67 89 01",
+      "email": "fatou.diallo@example.com",
+      "typeClient": "particulier"
+    },
+    {
+      "id": "c08",
+      "nom": "Les Tilleuls",
+      "prenom": "Résidence",
+      "telephone": "01 43 22 11 09",
+      "email": "conseil@lestilleuls.fr",
+      "typeClient": "syndic"
+    },
+    {
+      "id": "c09",
+      "nom": "Moreau",
+      "prenom": "Hélène",
+      "telephone": "06 56 78 90 23",
+      "email": "helene.moreau@example.com",
+      "typeClient": "particulier"
+    },
+    {
+      "id": "c10",
+      "nom": "Ferreira",
+      "prenom": "Paulo",
+      "telephone": "06 67 89 01 34",
+      "email": "paulo.ferreira@example.com",
+      "typeClient": "particulier"
+    },
+    {
+      "id": "c11",
+      "nom": "Haddad",
+      "prenom": "Amina",
+      "telephone": "06 78 90 23 45",
+      "email": "amina.haddad@example.com",
+      "typeClient": "particulier"
+    },
+    {
+      "id": "c12",
+      "nom": "Petit",
+      "prenom": "Gérard",
+      "telephone": "06 89 01 34 56",
+      "email": "gerard.petit@example.com",
+      "typeClient": "particulier"
+    }
   ],
   "adresses": [
-    { "id": "a01", "rue": "12 rue de la République", "codePostal": "93200", "ville": "Saint-Denis", "digicode": "2580A", "etage": "Rez-de-chaussée", "acces": "Porte bleue à gauche de la boulangerie. Chien dans la cour, prévenir avant d’entrer." },
-    { "id": "a02", "rue": "5 avenue Jean Jaurès", "complement": "Bâtiment C", "codePostal": "93500", "ville": "Pantin", "digicode": "1478", "etage": "3e étage", "acces": "Ascenseur à droite du hall. Gardien M. Said, loge à l’entrée." },
-    { "id": "a03", "rue": "28 rue de Paris", "codePostal": "93100", "ville": "Montreuil", "digicode": "9631", "etage": "2e étage", "acces": "Sonner chez Mme Lemoine. Escalier étroit, prévoir les outils en une fois." },
-    { "id": "a04", "rue": "7 rue du Progrès", "complement": "Local technique", "codePostal": "93100", "ville": "Montreuil", "digicode": "4420", "etage": "Sous-sol", "acces": "Accès par le parking. Clé du local chez le gardien." },
-    { "id": "a05", "rue": "44 rue Gabriel Péri", "complement": "Bâtiment B", "codePostal": "93000", "ville": "Bobigny", "digicode": "1212", "etage": "4e étage", "acces": "Interphone à l’entrée. Pas d’ascenseur au-delà du 3e." },
-    { "id": "a06", "rue": "3 rue de la Fraternité", "codePostal": "93300", "ville": "Aubervilliers", "digicode": "7788", "etage": "Rez-de-chaussée", "acces": "Portail vert, composer le code puis pousser fort." },
-    { "id": "a07", "rue": "19 avenue de la République", "complement": "Appartement 2B", "codePostal": "93300", "ville": "Aubervilliers", "digicode": "3141", "etage": "1er étage", "acces": "Boîte aux lettres au nom de Diallo." },
-    { "id": "a08", "rue": "6 rue des Écoles", "codePostal": "93140", "ville": "Bondy", "digicode": "2024", "etage": "5e étage", "acces": "Interphone 6B. Ascenseur en panne le lundi." },
-    { "id": "a09", "rue": "2 place de la Mairie", "complement": "Chaufferie collective", "codePostal": "93000", "ville": "Bobigny", "digicode": "9090", "etage": "Sous-sol", "acces": "Chaufferie par le hall. Contacter le gardien avant toute coupure." },
-    { "id": "a10", "rue": "15 rue Étienne Marcel", "codePostal": "93100", "ville": "Montreuil", "digicode": "1357", "etage": "Rez-de-chaussée", "acces": "Maison avec jardin. Portail à droite." },
-    { "id": "a11", "rue": "9 rue du 8 Mai 1945", "codePostal": "93400", "ville": "Saint-Ouen", "digicode": "5050", "etage": "3e étage", "acces": "Escalier intérieur, pas d’ascenseur." },
-    { "id": "a12", "rue": "21 avenue du Président Wilson", "codePostal": "93200", "ville": "Saint-Denis", "digicode": "6060", "etage": "6e étage", "acces": "Tour 2. Interphone 14A." },
-    { "id": "a13", "rue": "33 rue de la Convention", "codePostal": "93120", "ville": "La Courneuve", "digicode": "8181", "etage": "2e étage", "acces": "Bâtiment en fond de cour. Chaussures couvertes recommandées." }
+    {
+      "id": "a01",
+      "rue": "12 rue de la République",
+      "codePostal": "93200",
+      "ville": "Saint-Denis",
+      "digicode": "2580A",
+      "etage": "Rez-de-chaussée",
+      "acces": "Porte bleue à gauche de la boulangerie. Chien dans la cour, prévenir avant d’entrer."
+    },
+    {
+      "id": "a02",
+      "rue": "5 avenue Jean Jaurès",
+      "complement": "Bâtiment C",
+      "codePostal": "93500",
+      "ville": "Pantin",
+      "digicode": "1478",
+      "etage": "3e étage",
+      "acces": "Ascenseur à droite du hall. Gardien M. Said, loge à l’entrée."
+    },
+    {
+      "id": "a03",
+      "rue": "28 rue de Paris",
+      "codePostal": "93100",
+      "ville": "Montreuil",
+      "digicode": "9631",
+      "etage": "2e étage",
+      "acces": "Sonner chez Mme Lemoine. Escalier étroit, prévoir les outils en une fois."
+    },
+    {
+      "id": "a04",
+      "rue": "7 rue du Progrès",
+      "complement": "Local technique",
+      "codePostal": "93100",
+      "ville": "Montreuil",
+      "digicode": "4420",
+      "etage": "Sous-sol",
+      "acces": "Accès par le parking. Clé du local chez le gardien."
+    },
+    {
+      "id": "a05",
+      "rue": "44 rue Gabriel Péri",
+      "complement": "Bâtiment B",
+      "codePostal": "93000",
+      "ville": "Bobigny",
+      "digicode": "1212",
+      "etage": "4e étage",
+      "acces": "Interphone à l’entrée. Pas d’ascenseur au-delà du 3e."
+    },
+    {
+      "id": "a06",
+      "rue": "3 rue de la Fraternité",
+      "codePostal": "93300",
+      "ville": "Aubervilliers",
+      "digicode": "7788",
+      "etage": "Rez-de-chaussée",
+      "acces": "Portail vert, composer le code puis pousser fort."
+    },
+    {
+      "id": "a07",
+      "rue": "19 avenue de la République",
+      "complement": "Appartement 2B",
+      "codePostal": "93300",
+      "ville": "Aubervilliers",
+      "digicode": "3141",
+      "etage": "1er étage",
+      "acces": "Boîte aux lettres au nom de Diallo."
+    },
+    {
+      "id": "a08",
+      "rue": "6 rue des Écoles",
+      "codePostal": "93140",
+      "ville": "Bondy",
+      "digicode": "2024",
+      "etage": "5e étage",
+      "acces": "Interphone 6B. Ascenseur en panne le lundi."
+    },
+    {
+      "id": "a09",
+      "rue": "2 place de la Mairie",
+      "complement": "Chaufferie collective",
+      "codePostal": "93000",
+      "ville": "Bobigny",
+      "digicode": "9090",
+      "etage": "Sous-sol",
+      "acces": "Chaufferie par le hall. Contacter le gardien avant toute coupure."
+    },
+    {
+      "id": "a10",
+      "rue": "15 rue Étienne Marcel",
+      "codePostal": "93100",
+      "ville": "Montreuil",
+      "digicode": "1357",
+      "etage": "Rez-de-chaussée",
+      "acces": "Maison avec jardin. Portail à droite."
+    },
+    {
+      "id": "a11",
+      "rue": "9 rue du 8 Mai 1945",
+      "codePostal": "93400",
+      "ville": "Saint-Ouen",
+      "digicode": "5050",
+      "etage": "3e étage",
+      "acces": "Escalier intérieur, pas d’ascenseur."
+    },
+    {
+      "id": "a12",
+      "rue": "21 avenue du Président Wilson",
+      "codePostal": "93200",
+      "ville": "Saint-Denis",
+      "digicode": "6060",
+      "etage": "6e étage",
+      "acces": "Tour 2. Interphone 14A."
+    },
+    {
+      "id": "a13",
+      "rue": "33 rue de la Convention",
+      "codePostal": "93120",
+      "ville": "La Courneuve",
+      "digicode": "8181",
+      "etage": "2e étage",
+      "acces": "Bâtiment en fond de cour. Chaussures couvertes recommandées."
+    }
   ],
   "equipements": [
-    { "id": "e01", "type": "Chaudière gaz", "marque": "Saunier Duval", "modele": "Thema F25", "numeroSerie": "SD16F25451", "anneeInstallation": 2016 },
-    { "id": "e02", "type": "Pompe à chaleur air/eau", "marque": "Daikin", "modele": "Altherma 3 R32", "numeroSerie": "DK21A9087", "anneeInstallation": 2021 },
-    { "id": "e03", "type": "Climatisation", "marque": "Mitsubishi", "modele": "MSZ-AP35VG", "numeroSerie": "MB19C4471", "anneeInstallation": 2019 },
-    { "id": "e04", "type": "Chaudière gaz", "marque": "Viessmann", "modele": "Vitodens 100-W", "numeroSerie": "VI18B7712", "anneeInstallation": 2018 },
-    { "id": "e05", "type": "Chauffe-eau thermodynamique", "marque": "Atlantic", "modele": "Calypso 200", "numeroSerie": "AT20E9981", "anneeInstallation": 2020 },
-    { "id": "e06", "type": "Pompe à chaleur air/eau", "marque": "Atlantic", "modele": "Alféa Extensa Duo", "numeroSerie": "AT17A5512", "anneeInstallation": 2017 },
-    { "id": "e07", "type": "Climatisation", "marque": "Daikin", "modele": "FTXM35R", "numeroSerie": "DK22D1204", "anneeInstallation": 2022 },
-    { "id": "e08", "type": "Chaudière fioul", "marque": "De Dietrich", "modele": "GTU 1200", "numeroSerie": "DD09F3310", "anneeInstallation": 2009 },
-    { "id": "e09", "type": "Chaudière collective gaz", "marque": "Viessmann", "modele": "Vitoplex 100", "numeroSerie": "VI13P6620", "anneeInstallation": 2013 },
-    { "id": "e10", "type": "Chauffe-eau gaz", "marque": "Bosch", "modele": "Hydro Compact", "numeroSerie": "BO15H2218", "anneeInstallation": 2015 }
+    {
+      "id": "e01",
+      "type": "Chaudière gaz",
+      "marque": "Saunier Duval",
+      "modele": "Thema F25",
+      "numeroSerie": "SD16F25451",
+      "anneeInstallation": 2016
+    },
+    {
+      "id": "e02",
+      "type": "Pompe à chaleur air/eau",
+      "marque": "Daikin",
+      "modele": "Altherma 3 R32",
+      "numeroSerie": "DK21A9087",
+      "anneeInstallation": 2021
+    },
+    {
+      "id": "e03",
+      "type": "Climatisation",
+      "marque": "Mitsubishi",
+      "modele": "MSZ-AP35VG",
+      "numeroSerie": "MB19C4471",
+      "anneeInstallation": 2019
+    },
+    {
+      "id": "e04",
+      "type": "Chaudière gaz",
+      "marque": "Viessmann",
+      "modele": "Vitodens 100-W",
+      "numeroSerie": "VI18B7712",
+      "anneeInstallation": 2018
+    },
+    {
+      "id": "e05",
+      "type": "Chauffe-eau thermodynamique",
+      "marque": "Atlantic",
+      "modele": "Calypso 200",
+      "numeroSerie": "AT20E9981",
+      "anneeInstallation": 2020
+    },
+    {
+      "id": "e06",
+      "type": "Pompe à chaleur air/eau",
+      "marque": "Atlantic",
+      "modele": "Alféa Extensa Duo",
+      "numeroSerie": "AT17A5512",
+      "anneeInstallation": 2017
+    },
+    {
+      "id": "e07",
+      "type": "Climatisation",
+      "marque": "Daikin",
+      "modele": "FTXM35R",
+      "numeroSerie": "DK22D1204",
+      "anneeInstallation": 2022
+    },
+    {
+      "id": "e08",
+      "type": "Chaudière fioul",
+      "marque": "De Dietrich",
+      "modele": "GTU 1200",
+      "numeroSerie": "DD09F3310",
+      "anneeInstallation": 2009
+    },
+    {
+      "id": "e09",
+      "type": "Chaudière collective gaz",
+      "marque": "Viessmann",
+      "modele": "Vitoplex 100",
+      "numeroSerie": "VI13P6620",
+      "anneeInstallation": 2013
+    },
+    {
+      "id": "e10",
+      "type": "Chauffe-eau gaz",
+      "marque": "Bosch",
+      "modele": "Hydro Compact",
+      "numeroSerie": "BO15H2218",
+      "anneeInstallation": 2015
+    }
   ],
   "pieces": [
-    { "id": "p01", "reference": "CHR-001", "designation": "Filtre à gaz 1/2 pouce", "unite": "pièce", "prixUnitaire": 18.5 },
-    { "id": "p02", "reference": "BRU-014", "designation": "Gicleur de brûleur 0,60", "unite": "pièce", "prixUnitaire": 9.9 },
-    { "id": "p03", "reference": "JNT-120", "designation": "Joint de porte de brûleur", "unite": "pièce", "prixUnitaire": 12.5 },
-    { "id": "p04", "reference": "CIR-220", "designation": "Circulateur Grundfos UPM3 25-70", "unite": "pièce", "prixUnitaire": 189 },
-    { "id": "p05", "reference": "SON-310", "designation": "Sonde de température chauffage NTC", "unite": "pièce", "prixUnitaire": 22.4 },
-    { "id": "p06", "reference": "VAN-045", "designation": "Vanne 3 voies motorisée", "unite": "pièce", "prixUnitaire": 132 },
-    { "id": "p07", "reference": "DET-078", "designation": "Détendeur R32", "unite": "pièce", "prixUnitaire": 87 },
-    { "id": "p08", "reference": "GAZ-R32", "designation": "Recharge fluide frigorigène R32", "unite": "kg", "prixUnitaire": 45 },
-    { "id": "p09", "reference": "FIL-055", "designation": "Filtre à air de climatisation", "unite": "pièce", "prixUnitaire": 14 },
-    { "id": "p10", "reference": "MAN-120", "designation": "Manomètre de pression", "unite": "pièce", "prixUnitaire": 31 },
-    { "id": "p11", "reference": "THE-009", "designation": "Thermostat d’ambiance connecté", "unite": "pièce", "prixUnitaire": 95 },
-    { "id": "p12", "reference": "TUB-015", "designation": "Tube cuivre 15 mm", "unite": "mètre", "prixUnitaire": 6.4 }
+    {
+      "id": "p01",
+      "reference": "CHR-001",
+      "designation": "Filtre à gaz 1/2 pouce",
+      "unite": "pièce",
+      "prixUnitaire": 18.5
+    },
+    {
+      "id": "p02",
+      "reference": "BRU-014",
+      "designation": "Gicleur de brûleur 0,60",
+      "unite": "pièce",
+      "prixUnitaire": 9.9
+    },
+    {
+      "id": "p03",
+      "reference": "JNT-120",
+      "designation": "Joint de porte de brûleur",
+      "unite": "pièce",
+      "prixUnitaire": 12.5
+    },
+    {
+      "id": "p04",
+      "reference": "CIR-220",
+      "designation": "Circulateur Grundfos UPM3 25-70",
+      "unite": "pièce",
+      "prixUnitaire": 189
+    },
+    {
+      "id": "p05",
+      "reference": "SON-310",
+      "designation": "Sonde de température chauffage NTC",
+      "unite": "pièce",
+      "prixUnitaire": 22.4
+    },
+    {
+      "id": "p06",
+      "reference": "VAN-045",
+      "designation": "Vanne 3 voies motorisée",
+      "unite": "pièce",
+      "prixUnitaire": 132
+    },
+    {
+      "id": "p07",
+      "reference": "DET-078",
+      "designation": "Détendeur R32",
+      "unite": "pièce",
+      "prixUnitaire": 87
+    },
+    {
+      "id": "p08",
+      "reference": "GAZ-R32",
+      "designation": "Recharge fluide frigorigène R32",
+      "unite": "kg",
+      "prixUnitaire": 45
+    },
+    {
+      "id": "p09",
+      "reference": "FIL-055",
+      "designation": "Filtre à air de climatisation",
+      "unite": "pièce",
+      "prixUnitaire": 14
+    },
+    {
+      "id": "p10",
+      "reference": "MAN-120",
+      "designation": "Manomètre de pression",
+      "unite": "pièce",
+      "prixUnitaire": 31
+    },
+    {
+      "id": "p11",
+      "reference": "THE-009",
+      "designation": "Thermostat d’ambiance connecté",
+      "unite": "pièce",
+      "prixUnitaire": 95
+    },
+    {
+      "id": "p12",
+      "reference": "TUB-015",
+      "designation": "Tube cuivre 15 mm",
+      "unite": "mètre",
+      "prixUnitaire": 6.4
+    }
   ],
   "signatures": [
-    { "id": "sig01", "nomSignataire": "Mme Claire Dubois", "refus": false, "heureSignee": "08:52", "imageFichier": "signature-demo.png" },
-    { "id": "sig02", "nomSignataire": "M. Marc Lemoine", "refus": true, "heureSignee": "15:40", "motifRefus": "Le client a refusé de signer sur le téléphone et demande le bon papier du bureau." },
-    { "id": "sig03", "nomSignataire": "M. Ferrand (Syndic Azur Habitat)", "refus": false, "heureSignee": "10:35", "imageFichier": "signature-demo.png" },
-    { "id": "sig04", "nomSignataire": "Mme Hélène Moreau", "refus": false, "heureSignee": "11:20", "imageFichier": "signature-demo.png" }
+    {
+      "id": "sig01",
+      "nomSignataire": "Mme Claire Dubois",
+      "refus": false,
+      "heureSignee": "08:52",
+      "imageFichier": "signature-demo.png"
+    },
+    {
+      "id": "sig02",
+      "nomSignataire": "M. Marc Lemoine",
+      "refus": true,
+      "heureSignee": "15:40",
+      "motifRefus": "Le client a refusé de signer sur le téléphone et demande le bon papier du bureau."
+    },
+    {
+      "id": "sig03",
+      "nomSignataire": "M. Ferrand (Syndic Azur Habitat)",
+      "refus": false,
+      "heureSignee": "10:35",
+      "imageFichier": "signature-demo.png"
+    },
+    {
+      "id": "sig04",
+      "nomSignataire": "Mme Hélène Moreau",
+      "refus": false,
+      "heureSignee": "11:20",
+      "imageFichier": "signature-demo.png"
+    }
   ],
   "photos": [],
   "mutations": [],
@@ -90,10 +477,22 @@
       "notificationHeure": "07:42",
       "signatureId": "sig01",
       "historique": [
-        { "statut": "planifiee", "heure": "07:00" },
-        { "statut": "en_route", "heure": "07:42" },
-        { "statut": "sur_place", "heure": "07:58" },
-        { "statut": "terminee", "heure": "08:53" }
+        {
+          "statut": "planifiee",
+          "heure": "07:00"
+        },
+        {
+          "statut": "en_route",
+          "heure": "07:42"
+        },
+        {
+          "statut": "sur_place",
+          "heure": "07:58"
+        },
+        {
+          "statut": "terminee",
+          "heure": "08:53"
+        }
       ],
       "compteRendu": {
         "travauxRealises": "Entretien annuel complet de la chaudière gaz. Nettoyage du corps de chauffe et du brûleur, contrôle de combustion, remplacement du joint de porte de brûleur.",
@@ -101,9 +500,30 @@
         "dureeReelleMin": 55,
         "heureRedaction": "08:51",
         "lignes": [
-          { "id": "lp01", "pieceId": "p03", "reference": "JNT-120", "designation": "Joint de porte de brûleur", "unite": "pièce", "quantite": 1 }
+          {
+            "id": "lp01",
+            "pieceId": "p03",
+            "reference": "JNT-120",
+            "designation": "Joint de porte de brûleur",
+            "unite": "pièce",
+            "quantite": 1
+          }
         ]
-      }
+      },
+      "equipe": [
+        {
+          "technicienId": "T-018",
+          "role": "responsable"
+        },
+        {
+          "technicienId": "T-027",
+          "role": "assistant"
+        },
+        {
+          "technicienId": "T-004",
+          "role": "assistant"
+        }
+      ]
     },
     {
       "id": "i02",
@@ -119,7 +539,13 @@
       "adresseId": "a02",
       "equipementId": "e04",
       "consignes": "Plus d’eau chaude depuis deux jours. Vérifier la sonde et le circulateur. Gardien sur place, demander la clé du local.",
-      "dureeEstimeeMin": 60
+      "dureeEstimeeMin": 60,
+      "equipe": [
+        {
+          "technicienId": "T-018",
+          "role": "responsable"
+        }
+      ]
     },
     {
       "id": "i03",
@@ -135,7 +561,17 @@
       "adresseId": "a03",
       "equipementId": "e05",
       "consignes": "Entretien du chauffe-eau thermodynamique. Contrôler l’anode et l’évacuation des condensats.",
-      "dureeEstimeeMin": 60
+      "dureeEstimeeMin": 60,
+      "equipe": [
+        {
+          "technicienId": "T-018",
+          "role": "responsable"
+        },
+        {
+          "technicienId": "T-027",
+          "role": "assistant"
+        }
+      ]
     },
     {
       "id": "i04",
@@ -151,7 +587,13 @@
       "adresseId": "a04",
       "equipementId": "e02",
       "consignes": "Mise en service de la PAC air/eau. Prévoir le raccordement hydraulique et le réglage de la courbe de chauffe. Local technique au sous-sol.",
-      "dureeEstimeeMin": 90
+      "dureeEstimeeMin": 90,
+      "equipe": [
+        {
+          "technicienId": "T-018",
+          "role": "responsable"
+        }
+      ]
     },
     {
       "id": "i05",
@@ -167,7 +609,21 @@
       "adresseId": "a05",
       "equipementId": "e06",
       "consignes": "Entretien annuel de la PAC. Nettoyer l’échangeur extérieur et vérifier la pression du circuit.",
-      "dureeEstimeeMin": 60
+      "dureeEstimeeMin": 60,
+      "equipe": [
+        {
+          "technicienId": "T-018",
+          "role": "responsable"
+        },
+        {
+          "technicienId": "T-027",
+          "role": "assistant"
+        },
+        {
+          "technicienId": "T-004",
+          "role": "assistant"
+        }
+      ]
     },
     {
       "id": "i06",
@@ -183,7 +639,13 @@
       "adresseId": "a06",
       "equipementId": "e07",
       "consignes": "Climatisation qui ne refroidit plus. Contrôler la charge de fluide et le détendeur. Client disponible après 17 h.",
-      "dureeEstimeeMin": 60
+      "dureeEstimeeMin": 60,
+      "equipe": [
+        {
+          "technicienId": "T-018",
+          "role": "responsable"
+        }
+      ]
     },
     {
       "id": "i07",
@@ -203,8 +665,20 @@
       "notificationEnvoyee": true,
       "notificationHeure": "08:05",
       "historique": [
-        { "statut": "planifiee", "heure": "07:00" },
-        { "statut": "en_route", "heure": "08:05" }
+        {
+          "statut": "planifiee",
+          "heure": "07:00"
+        },
+        {
+          "statut": "en_route",
+          "heure": "08:05"
+        }
+      ],
+      "equipe": [
+        {
+          "technicienId": "T-027",
+          "role": "responsable"
+        }
       ]
     },
     {
@@ -221,7 +695,13 @@
       "adresseId": "a08",
       "equipementId": "e10",
       "consignes": "Entretien du chauffe-eau gaz de la résidence. Vérifier le tirage.",
-      "dureeEstimeeMin": 60
+      "dureeEstimeeMin": 60,
+      "equipe": [
+        {
+          "technicienId": "T-027",
+          "role": "responsable"
+        }
+      ]
     },
     {
       "id": "i09",
@@ -241,9 +721,24 @@
       "notificationEnvoyee": true,
       "notificationHeure": "13:30",
       "historique": [
-        { "statut": "planifiee", "heure": "07:00" },
-        { "statut": "en_route", "heure": "13:30" },
-        { "statut": "sur_place", "heure": "14:02" }
+        {
+          "statut": "planifiee",
+          "heure": "07:00"
+        },
+        {
+          "statut": "en_route",
+          "heure": "13:30"
+        },
+        {
+          "statut": "sur_place",
+          "heure": "14:02"
+        }
+      ],
+      "equipe": [
+        {
+          "technicienId": "T-027",
+          "role": "responsable"
+        }
       ]
     },
     {
@@ -260,7 +755,13 @@
       "adresseId": "a10",
       "equipementId": "e08",
       "consignes": "Entretien de la chaudière fioul avant remplacement. Relever les références du brûleur.",
-      "dureeEstimeeMin": 60
+      "dureeEstimeeMin": 60,
+      "equipe": [
+        {
+          "technicienId": "T-004",
+          "role": "responsable"
+        }
+      ]
     },
     {
       "id": "i11",
@@ -276,7 +777,13 @@
       "adresseId": "a11",
       "equipementId": "e01",
       "consignes": "Entretien annuel chaudière gaz. Client présent à partir de 13 h 30.",
-      "dureeEstimeeMin": 60
+      "dureeEstimeeMin": 60,
+      "equipe": [
+        {
+          "technicienId": "T-004",
+          "role": "responsable"
+        }
+      ]
     },
     {
       "id": "i12",
@@ -292,7 +799,13 @@
       "adresseId": "a12",
       "equipementId": "e04",
       "consignes": "Chaudière en défaut F28. Vérifier l’allumage et la sonde d’ionisation.",
-      "dureeEstimeeMin": 90
+      "dureeEstimeeMin": 90,
+      "equipe": [
+        {
+          "technicienId": "T-031",
+          "role": "responsable"
+        }
+      ]
     },
     {
       "id": "i13",
@@ -314,10 +827,22 @@
       "notificationHeure": "09:25",
       "signatureId": "sig04",
       "historique": [
-        { "statut": "planifiee", "heure": "08:00" },
-        { "statut": "en_route", "heure": "09:25" },
-        { "statut": "sur_place", "heure": "09:52" },
-        { "statut": "terminee", "heure": "10:42" }
+        {
+          "statut": "planifiee",
+          "heure": "08:00"
+        },
+        {
+          "statut": "en_route",
+          "heure": "09:25"
+        },
+        {
+          "statut": "sur_place",
+          "heure": "09:52"
+        },
+        {
+          "statut": "terminee",
+          "heure": "10:42"
+        }
       ],
       "compteRendu": {
         "travauxRealises": "Entretien annuel du chauffe-eau gaz : nettoyage du brûleur, contrôle d’étanchéité et de tirage.",
@@ -325,7 +850,21 @@
         "dureeReelleMin": 50,
         "heureRedaction": "10:40",
         "lignes": []
-      }
+      },
+      "equipe": [
+        {
+          "technicienId": "T-018",
+          "role": "responsable"
+        },
+        {
+          "technicienId": "T-027",
+          "role": "assistant"
+        },
+        {
+          "technicienId": "T-004",
+          "role": "assistant"
+        }
+      ]
     },
     {
       "id": "i14",
@@ -345,9 +884,24 @@
       "motifAbsence": "Client absent, personne ne répond",
       "commentaireAbsence": "Sonnerie et appels sans réponse pendant 15 minutes, voisins absents.",
       "historique": [
-        { "statut": "planifiee", "heure": "08:00" },
-        { "statut": "en_route", "heure": "14:40" },
-        { "statut": "client_absent", "heure": "15:12" }
+        {
+          "statut": "planifiee",
+          "heure": "08:00"
+        },
+        {
+          "statut": "en_route",
+          "heure": "14:40"
+        },
+        {
+          "statut": "client_absent",
+          "heure": "15:12"
+        }
+      ],
+      "equipe": [
+        {
+          "technicienId": "T-018",
+          "role": "responsable"
+        }
       ]
     },
     {
@@ -370,10 +924,22 @@
       "notificationHeure": "08:20",
       "signatureId": "sig03",
       "historique": [
-        { "statut": "planifiee", "heure": "07:00" },
-        { "statut": "en_route", "heure": "08:20" },
-        { "statut": "sur_place", "heure": "08:55" },
-        { "statut": "terminee", "heure": "10:50" }
+        {
+          "statut": "planifiee",
+          "heure": "07:00"
+        },
+        {
+          "statut": "en_route",
+          "heure": "08:20"
+        },
+        {
+          "statut": "sur_place",
+          "heure": "08:55"
+        },
+        {
+          "statut": "terminee",
+          "heure": "10:50"
+        }
       ],
       "compteRendu": {
         "travauxRealises": "Installation et mise en service de la PAC air/eau. Raccordement hydraulique, câblage, réglage de la courbe de chauffe et essais de fonctionnement.",
@@ -381,10 +947,30 @@
         "dureeReelleMin": 115,
         "heureRedaction": "10:48",
         "lignes": [
-          { "id": "lp02", "pieceId": "p06", "reference": "VAN-045", "designation": "Vanne 3 voies motorisée", "unite": "pièce", "quantite": 1 },
-          { "id": "lp03", "pieceId": "p12", "reference": "TUB-015", "designation": "Tube cuivre 15 mm", "unite": "mètre", "quantite": 4 }
+          {
+            "id": "lp02",
+            "pieceId": "p06",
+            "reference": "VAN-045",
+            "designation": "Vanne 3 voies motorisée",
+            "unite": "pièce",
+            "quantite": 1
+          },
+          {
+            "id": "lp03",
+            "pieceId": "p12",
+            "reference": "TUB-015",
+            "designation": "Tube cuivre 15 mm",
+            "unite": "mètre",
+            "quantite": 4
+          }
         ]
-      }
+      },
+      "equipe": [
+        {
+          "technicienId": "T-027",
+          "role": "responsable"
+        }
+      ]
     },
     {
       "id": "i16",
@@ -400,7 +986,13 @@
       "adresseId": "a05",
       "equipementId": "e06",
       "consignes": "Entretien annuel de la PAC. Vérifier les filtres et la pression du circuit.",
-      "dureeEstimeeMin": 60
+      "dureeEstimeeMin": 60,
+      "equipe": [
+        {
+          "technicienId": "T-018",
+          "role": "responsable"
+        }
+      ]
     },
     {
       "id": "i17",
@@ -416,7 +1008,13 @@
       "adresseId": "a06",
       "equipementId": "e07",
       "consignes": "Climatisation : bruit anormal à l’unité extérieure.",
-      "dureeEstimeeMin": 60
+      "dureeEstimeeMin": 60,
+      "equipe": [
+        {
+          "technicienId": "T-027",
+          "role": "responsable"
+        }
+      ]
     },
     {
       "id": "i18",
@@ -432,7 +1030,204 @@
       "adresseId": "a08",
       "equipementId": "e10",
       "consignes": "Entretien du chauffe-eau de la résidence Les Tilleuls.",
-      "dureeEstimeeMin": 60
+      "dureeEstimeeMin": 60,
+      "equipe": [
+        {
+          "technicienId": "T-004",
+          "role": "responsable"
+        }
+      ]
+    },
+    {
+      "id": "i19",
+      "reference": "INT-2026-0050",
+      "jourOffset": 1,
+      "creneauDebut": "08:00",
+      "creneauFin": "09:30",
+      "type": "entretien",
+      "priorite": "normale",
+      "statut": "planifiee",
+      "technicienId": "T-018",
+      "clientId": "c04",
+      "adresseId": "a04",
+      "equipementId": "e05",
+      "consignes": "Entretien annuel planifié par le bureau. Vérifier le bon fonctionnement et remplir le compte rendu.",
+      "dureeEstimeeMin": 90,
+      "equipe": [
+        {
+          "technicienId": "T-018",
+          "role": "responsable"
+        },
+        {
+          "technicienId": "T-027",
+          "role": "assistant"
+        }
+      ]
+    },
+    {
+      "id": "i20",
+      "reference": "INT-2026-0051",
+      "jourOffset": 1,
+      "creneauDebut": "10:00",
+      "creneauFin": "11:00",
+      "type": "depannage",
+      "priorite": "haute",
+      "statut": "planifiee",
+      "technicienId": "T-018",
+      "clientId": "c05",
+      "adresseId": "a05",
+      "equipementId": "e06",
+      "consignes": "Panne signalée par le client. Contrôler le circulateur et la pression du circuit avant toute intervention.",
+      "dureeEstimeeMin": 60,
+      "equipe": [
+        {
+          "technicienId": "T-018",
+          "role": "responsable"
+        },
+        {
+          "technicienId": "T-027",
+          "role": "assistant"
+        }
+      ]
+    },
+    {
+      "id": "i21",
+      "reference": "INT-2026-0052",
+      "jourOffset": 1,
+      "creneauDebut": "14:00",
+      "creneauFin": "15:00",
+      "type": "installation",
+      "priorite": "normale",
+      "statut": "planifiee",
+      "technicienId": "T-018",
+      "clientId": "c06",
+      "adresseId": "a06",
+      "equipementId": "e07",
+      "consignes": "Mise en service demandée par le bureau. Prévoir le matériel de raccordement et la notice à remettre au client.",
+      "dureeEstimeeMin": 60,
+      "equipe": [
+        {
+          "technicienId": "T-018",
+          "role": "responsable"
+        },
+        {
+          "technicienId": "T-027",
+          "role": "assistant"
+        }
+      ]
+    },
+    {
+      "id": "i22",
+      "reference": "INT-2026-0053",
+      "jourOffset": 2,
+      "creneauDebut": "08:30",
+      "creneauFin": "10:00",
+      "type": "entretien",
+      "priorite": "normale",
+      "statut": "planifiee",
+      "technicienId": "T-018",
+      "clientId": "c07",
+      "adresseId": "a07",
+      "equipementId": "e08",
+      "consignes": "Entretien annuel planifié par le bureau. Vérifier le bon fonctionnement et remplir le compte rendu.",
+      "dureeEstimeeMin": 90,
+      "equipe": [
+        {
+          "technicienId": "T-018",
+          "role": "responsable"
+        },
+        {
+          "technicienId": "T-027",
+          "role": "assistant"
+        }
+      ]
+    },
+    {
+      "id": "i23",
+      "reference": "INT-2026-0054",
+      "jourOffset": 2,
+      "creneauDebut": "11:00",
+      "creneauFin": "12:30",
+      "type": "depannage",
+      "priorite": "haute",
+      "statut": "planifiee",
+      "technicienId": "T-018",
+      "clientId": "c08",
+      "adresseId": "a08",
+      "equipementId": "e09",
+      "consignes": "Panne signalée par le client. Contrôler le circulateur et la pression du circuit avant toute intervention.",
+      "dureeEstimeeMin": 90,
+      "equipe": [
+        {
+          "technicienId": "T-018",
+          "role": "responsable"
+        },
+        {
+          "technicienId": "T-027",
+          "role": "assistant"
+        }
+      ]
+    },
+    {
+      "id": "i24",
+      "reference": "INT-2026-0055",
+      "jourOffset": 3,
+      "creneauDebut": "09:00",
+      "creneauFin": "10:00",
+      "type": "entretien",
+      "priorite": "normale",
+      "statut": "planifiee",
+      "technicienId": "T-018",
+      "clientId": "c09",
+      "adresseId": "a09",
+      "equipementId": "e10",
+      "consignes": "Entretien annuel planifié par le bureau. Vérifier le bon fonctionnement et remplir le compte rendu.",
+      "dureeEstimeeMin": 60,
+      "equipe": [
+        {
+          "technicienId": "T-018",
+          "role": "responsable"
+        },
+        {
+          "technicienId": "T-027",
+          "role": "assistant"
+        }
+      ]
+    },
+    {
+      "id": "i25",
+      "reference": "INT-2026-0056",
+      "jourOffset": 4,
+      "creneauDebut": "08:00",
+      "creneauFin": "09:00",
+      "type": "installation",
+      "priorite": "normale",
+      "statut": "planifiee",
+      "technicienId": "T-018",
+      "clientId": "c10",
+      "adresseId": "a10",
+      "equipementId": "e01",
+      "consignes": "Mise en service demandée par le bureau. Prévoir le matériel de raccordement et la notice à remettre au client.",
+      "dureeEstimeeMin": 60,
+      "equipe": [
+        {
+          "technicienId": "T-018",
+          "role": "responsable"
+        },
+        {
+          "technicienId": "T-027",
+          "role": "assistant"
+        }
+      ]
+    }
+  ],
+  "planificateurs": [
+    {
+      "id": "pl01",
+      "nom": "Laurent",
+      "prenom": "Sophie",
+      "telephone": "0148203310",
+      "role": "Planificateur de garde"
     }
   ]
 }

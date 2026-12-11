@@ -7,10 +7,11 @@ import { canTransition, isModifiable } from './statuts';
 // Réexport pratique : les écrans importent les gardes depuis un seul module.
 export { isModifiable };
 export { canTransition };
-import type { CompteRendu, Intervention, LignePiece, Signature, Statut } from './models';
+import type { CompteRendu, Intervention, LignePiece, Photo, Signature, Statut, TypePhoto } from './models';
 
 export const MIN_TRAVAUX_CARACTERES = 10; // RG05
 export const MIN_COMMENTAIRE_ABSENCE = 5; // RG07
+export const MIN_PHOTOS = 2; // 1 avant + 1 après, obligatoires
 export const MAX_PHOTOS = 10; // RG16
 export const MAX_QUANTITE = 99; // RG11
 
@@ -58,6 +59,22 @@ export function validateCloture(contenu: ContenuCloture): Manque[] {
     manques.push({ code: 'SIGNATURE_VIDE', message: 'La signature est vide. Faites signer à nouveau le client.' });
   }
 
+  return manques;
+}
+
+/**
+ * Photos obligatoires : une photo « avant » et une photo « après » l'intervention.
+ * Contrôle séparé de `validateCloture` pour garder les appels existants inchangés.
+ */
+export function validatePhotos(photos: Pick<Photo, 'type'>[]): Manque[] {
+  const manques: Manque[] = [];
+  const types = new Set(photos.map((p) => p.type as TypePhoto));
+  if (!types.has('avant')) {
+    manques.push({ code: 'PHOTO_AVANT', message: 'Prenez la photo « avant » : elle est obligatoire.' });
+  }
+  if (!types.has('apres')) {
+    manques.push({ code: 'PHOTO_APRES', message: 'Prenez la photo « après » : elle est obligatoire.' });
+  }
   return manques;
 }
 

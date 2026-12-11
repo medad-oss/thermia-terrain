@@ -8,6 +8,7 @@ import type { Intervention, Mutation, Session } from '../domain/models';
 export const KEYS = {
   session: 'therma.session',
   interventions: 'therma.interventions.cache',
+  planning: 'therma.planning.cache',
   pieces: 'therma.pieces.cache',
   queue: 'therma.sync.queue',
   draftPrefix: 'therma.draft.',

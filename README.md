@@ -108,7 +108,7 @@ Principes respectés :
 | 4 | Hors ligne + file de synchronisation, conflits, réessai | **Fait** | `domain/file.ts`, `services/sync.ts`, `SyncQueueScreen`, `OfflineBanner` |
 | 5 | Jeton (bonus demandé), tests unitaires, accessibilité vérifiée | **Fait pour le jeton et les tests** ; accessibilité appliquée dans le code, non testée avec un lecteur d'écran | `services/auth.ts`, `domain/__tests__/`, charte appliquée |
 
-Écrans livrés : connexion, liste du jour (avec états vide / hors ligne / erreur), fiche intervention, compte rendu & pièces, photos, signature (et refus motivé), récapitulatif, clôture réussie, client absent, file de synchronisation, aide.
+Écrans livrés : connexion, liste du jour (avec états vide / hors ligne / erreur), calendrier des jours à venir, SOS (planificateur de garde), fiche intervention, compte rendu & pièces, photos, signature (et refus motivé), récapitulatif, clôture réussie, client absent, file de synchronisation, compte, aide.
 
 ### 3.1 Mode hors ligne
 
@@ -116,6 +116,27 @@ Principes respectés :
 2. Si le réseau est présent, la file part immédiatement ; sinon elle attend. Un bandeau ambre permanent indique l'état (jamais fermable, validé en revue).
 3. Au retour du réseau (`@react-native-community/netinfo`), la file est rejouée dans l'ordre (RG10) : 3 tentatives avec backoff pour les erreurs réseau / 5xx ; erreur métier (400, 403, 404, 409) → quarantaine « À vérifier » avec bouton « Réessayer », sans bloquer les envois suivants.
 4. Chaque mutation porte un `clientMutationId` : rejouer un envoi déjà reçu renvoie `duplicate: true` sans créer de doublon (RG09). Un `PUT` sur une intervention terminée renvoie `409` (RG01).
+
+### 3.2 Barre de navigation du bas
+
+Cinq rubriques, présentes sur tous les écrans connectés (`src/navigation/RootNavigator.tsx`, `@react-navigation/bottom-tabs`) :
+
+| Onglet | Contenu | Écran |
+| --- | --- | --- |
+| Accueil | interventions du jour | `TodayScreen`, puis la fiche et tout le parcours de clôture |
+| Calendrier | interventions des jours à venir | `CalendrierScreen` (`GET /planning`) |
+| SOS | joindre le planificateur (client absent, panne) | `SosScreen` (`GET /planificateur`, mutation `sos`) |
+| Synchronisation | dossiers en attente d'envoi, pastille du nombre | `SyncQueueScreen` |
+| Compte | identité, réseau, envois, aide, déconnexion | `CompteScreen`, `HelpScreen` |
+
+Chaque onglet garde sa propre pile : la fiche d'une intervention s'ouvre depuis Accueil **ou** depuis Calendrier, et la barre du bas reste visible.
+
+Nouveautés fonctionnelles apportées avec les maquettes :
+
+- **Équipe** : un technicien responsable et des assistants sont affichés sur la fiche (`equipe` dans `models.ts`, enrichi par l'API).
+- **2 photos obligatoires** : une photo « avant » et une photo « après ». `validatePhotos` bloque « Continuer » et la clôture (`RecapScreen`) tant qu'il en manque une.
+- **SOS** : message + position envoyés **une seule fois** au planificateur (`services/localisation.ts`). Aucun suivi en continu. Hors ligne, le message rejoint la file de synchronisation.
+- **Client absent** : l'écran renvoie vers le planificateur, qui prend l'intervention en charge et fixe un nouveau rendez-vous.
 
 ---
 
@@ -134,6 +155,10 @@ Principes respectés :
 | S9 Clôture réussie | `Success` | `SuccessScreen.tsx` |
 | S10 File de synchronisation | `SyncQueue` | `SyncQueueScreen.tsx` |
 | S11 Aide | `Help` | `HelpScreen.tsx` |
+| Calendrier (onglet) | `Calendrier` | `CalendrierScreen.tsx` |
+| SOS (onglet) | `SOS` | `SosScreen.tsx` |
+| Synchronisation (onglet) | `Synchronisation` | `SyncQueueScreen.tsx` |
+| Compte (onglet) | `Compte` | `CompteScreen.tsx` |
 
 Règles de gestion et fichiers qui les appliquent :
 
@@ -155,6 +180,8 @@ Règles de gestion et fichiers qui les appliquent :
 | RG14 jeton 12 h | `services/auth.ts` |
 | RG15 verrouillage 5 min / 5 essais | `services/auth.ts` |
 | RG16 photos privées, 10 max | `services/photos.ts` |
+| 2 photos obligatoires (avant / après) | `domain/rules.ts` (`validatePhotos`), `PhotoScreen`, `RecapScreen` |
+| Pas de suivi de position en continu | `services/localisation.ts` (une seule lecture), mutation `sos` |
 
 Le détail complet (US → écran → cas d'utilisation → règle → fichier) est dans [`docs/03-uml/07-coherence-conception-code.md`](docs/03-uml/07-coherence-conception-code.md).
 
@@ -166,9 +193,11 @@ Le détail complet (US → écran → cas d'utilisation → règle → fichier) 
 | --- | --- | --- |
 | `POST` | `/auth/login` | matricule + code PIN → jeton 12 h (HMAC) + technicien |
 | `GET` | `/journee?date=AAAA-MM-JJ` | interventions du technicien connecté (jointure client / adresse / équipement / signature / photos) + catalogue de pièces |
+| `GET` | `/planning?depuis=AAAA-MM-JJ` | interventions du technicien après cette date (onglet Calendrier) |
+| `GET` | `/planificateur` | planificateur de garde : nom et téléphone (onglet SOS) |
 | `GET` | `/interventions/:id` | fiche complète (403 si autre technicien) |
 | `GET` | `/pieces` | catalogue des pièces |
-| `POST` | `/sync` | lot de mutations idempotentes → un résultat par mutation |
+| `POST` | `/sync` | lot de mutations idempotentes (`statut`, `photo`, `signature`, `cloture`, `client_absent`, `sos`) → un résultat par mutation |
 | `GET` | `/health` | état du serveur |
 
 `POST /interventions` renvoie volontairement `405` : la création est réservée au back-office (RG03). Les SMS sont **simulés** : l'appel est journalisé (`/notifications`) mais aucun message réel n'est envoyé.

@@ -15,7 +15,7 @@ import { CheckRow } from '../components/CheckRow';
 import { useApp } from '../store/AppContext';
 import type { RootStackParamList } from '../navigation/types';
 import type { CompteRendu } from '../domain/models';
-import { validateCloture, isModifiable, isReportValid } from '../domain/rules';
+import { validateCloture, validatePhotos, isModifiable, isReportValid } from '../domain/rules';
 import { formatDuree, formatHeure } from '../domain/format';
 import { colors, font, spacing } from '../theme';
 
@@ -62,7 +62,10 @@ export function RecapScreen({ route, navigation }: Props) {
 
   const signature = intervention.signature;
   const photos = intervention.photos ?? [];
-  const manques = validateCloture({ compteRendu, signature });
+  const photoAvant = photos.some((p) => p.type === 'avant');
+  const photoApres = photos.some((p) => p.type === 'apres');
+  // 2 photos obligatoires : une avant l'intervention, une après.
+  const manques = [...validateCloture({ compteRendu, signature }), ...validatePhotos(photos)];
   const dejaTerminee = intervention.statut === 'terminee';
   const modifiable = isModifiable(intervention.statut);
   const rapportOk = compteRendu ? isReportValid(compteRendu.travauxRealises, compteRendu.dureeReelleMin) : false;
@@ -136,13 +139,12 @@ export function RecapScreen({ route, navigation }: Props) {
           onPress={() => navigation.navigate('Report', { id: intervention.id })}
         />
         <CheckRow
-          ok={photos.length > 0}
-          attention={photos.length === 0}
-          label="Photos"
+          ok={photoAvant && photoApres}
+          label="Photos avant et après"
           detail={
-            photos.length > 0
-              ? `${photos.length} photo(s) rattachée(s).`
-              : 'Facultatif : aucune photo. Vous pouvez en ajouter.'
+            photoAvant && photoApres
+              ? `${photos.length} photo(s) rattachée(s), dont une avant et une après.`
+              : `Obligatoire : ${photoAvant ? 'photo avant prise' : 'photo avant manquante'} · ${photoApres ? 'photo après prise' : 'photo après manquante'}.`
           }
           onPress={() => navigation.navigate('Photos', { id: intervention.id })}
         />

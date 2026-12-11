@@ -59,7 +59,7 @@ export function TodayScreen() {
 
   return (
     <Screen
-      titre="Ma journée"
+      titre="Aujourd’hui"
       sousTitre={`${formatDateLongue(todayISO())} · ${nombre} intervention${nombre > 1 ? 's' : ''}`}
       rafraichissement={rafraichissement}
       onRafraichir={actualiser}

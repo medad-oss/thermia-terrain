@@ -17,6 +17,16 @@ export interface Technicien {
   actif: boolean;
 }
 
+/** Une intervention a un seul technicien responsable et des assistants éventuels. */
+export type RoleEquipe = 'responsable' | 'assistant';
+
+export interface MembreEquipe {
+  technicienId: string;
+  role: RoleEquipe;
+  /** Technicien complet quand l'API a enrichi la réponse. */
+  technicien?: Technicien;
+}
+
 export interface Client {
   id: string;
   nom: string;
@@ -120,6 +130,7 @@ export interface Intervention {
   compteRendu?: CompteRendu;
   photos?: Photo[];
   signature?: Signature;
+  equipe?: MembreEquipe[];
   historique?: EvenementStatut[];
   notificationEnvoyee?: boolean;
   notificationEnvoyeeLe?: string;
@@ -130,7 +141,7 @@ export interface Intervention {
   aEnvoyer?: boolean;
 }
 
-export type TypeMutation = 'statut' | 'client_absent' | 'photo' | 'signature' | 'cloture';
+export type TypeMutation = 'statut' | 'client_absent' | 'photo' | 'signature' | 'cloture' | 'sos';
 export type StatutMutation = 'en_attente' | 'en_cours' | 'echec';
 
 export interface Mutation {

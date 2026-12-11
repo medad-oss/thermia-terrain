@@ -20,12 +20,19 @@ import { colors, font, radius, spacing } from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Photos'>;
 
-const TYPES: { valeur: TypePhoto; label: string }[] = [
-  { valeur: 'avant', label: 'Avant' },
-  { valeur: 'apres', label: 'Après' },
+const TYPES: { valeur: TypePhoto; label: string; obligatoire?: boolean }[] = [
+  { valeur: 'avant', label: 'Photo avant', obligatoire: true },
+  { valeur: 'apres', label: 'Photo après', obligatoire: true },
   { valeur: 'plaque', label: 'Plaque' },
   { valeur: 'autre', label: 'Autre' },
 ];
+
+const CONSIGNES: Record<TypePhoto, string> = {
+  avant: 'Photographiez l’équipement avant d’intervenir. L’intervention démarre après cette photo.',
+  apres: 'Photographiez l’équipement après l’intervention, avant de clôturer.',
+  plaque: 'Photographiez la plaque du constructeur (modèle et numéro de série).',
+  autre: 'Photo complémentaire : dégât, accès, pièce remplacée.',
+};
 
 export function PhotoScreen({ route, navigation }: Props) {
   const { interventions, ajouterPhoto, retirerPhoto } = useApp();
@@ -46,6 +53,9 @@ export function PhotoScreen({ route, navigation }: Props) {
   const photos = intervention.photos ?? [];
   const modifiable = isModifiable(intervention.statut);
   const plein = photos.length >= MAX_PHOTOS;
+  const aPhotoAvant = photos.some((p) => p.type === 'avant');
+  const aPhotoApres = photos.some((p) => p.type === 'apres');
+  const photosObligatoiresOk = aPhotoAvant && aPhotoApres;
 
   const ajouter = async (source: 'camera' | 'galerie') => {
     setErreur(null);
@@ -75,6 +85,8 @@ export function PhotoScreen({ route, navigation }: Props) {
         priseLe: new Date().toISOString(),
         synchronisee: false,
       });
+      // Après la photo « avant », on prépare la photo « après ».
+      if (type === 'avant') setType('apres');
     } catch (error) {
       setErreur(error instanceof Error ? error.message : 'Photo non enregistrée.');
     } finally {
@@ -98,16 +110,32 @@ export function PhotoScreen({ route, navigation }: Props) {
           label="Continuer vers la signature"
           icone="create-outline"
           onPress={() => navigation.navigate('Signature', { id: intervention.id })}
-          aide="Les photos ne bloquent pas la clôture"
+          desactive={modifiable && !photosObligatoiresOk}
+          aide={
+            photosObligatoiresOk
+              ? 'Passe à la signature du client'
+              : 'Deux photos sont obligatoires : une avant, une après'
+          }
         />
       }
     >
       {erreur ? <Banner ton="erreur" texte={erreur} onFermer={() => setErreur(null)} /> : null}
+      {modifiable && !photosObligatoiresOk ? (
+        <Banner
+          ton="attention"
+          texte={
+            !aPhotoAvant
+              ? 'Photo « avant » obligatoire : prenez-la avant de commencer l’intervention.'
+              : 'Photo « après » obligatoire : prenez-la à la fin, avant de clôturer.'
+          }
+        />
+      ) : null}
       {!modifiable ? (
         <Banner ton="info" texte="Intervention terminée : les photos sont en lecture seule." />
       ) : null}
 
       <Text style={[font.subtitle, { color: colors.primary }]}>Type de photo</Text>
+      <Text style={[font.caption, { color: colors.mutedSmall }]}>{CONSIGNES[type]}</Text>
       <View style={styles.types}>
         {TYPES.map((t) => {
           const actif = type === t.valeur;
@@ -120,7 +148,10 @@ export function PhotoScreen({ route, navigation }: Props) {
               accessibilityLabel={`Photo de type ${t.label}`}
               style={[styles.type, actif && styles.typeActif]}
             >
-              <Text style={[font.bodyStrong, { color: actif ? colors.surface : colors.primary }]}>{t.label}</Text>
+              <Text style={[font.bodyStrong, { color: actif ? colors.surface : colors.primary }]}>
+                {t.label}
+                {t.obligatoire ? ' *' : ''}
+              </Text>
             </Pressable>
           );
         })}
@@ -150,7 +181,7 @@ export function PhotoScreen({ route, navigation }: Props) {
         <EmptyState
           icone="images-outline"
           titre="Aucune photo"
-          message="Prenez au moins une photo de l’état du matériel. Les photos restent dans l’application, pas dans votre galerie."
+          message="Prenez la photo « avant » puis la photo « après ». Les deux sont obligatoires. Elles restent dans l’application, pas dans votre galerie."
         />
       ) : (
         <View style={styles.grille}>
@@ -167,7 +198,7 @@ export function PhotoScreen({ route, navigation }: Props) {
       <View style={styles.note}>
         <Ionicons name="lock-closed-outline" size={18} color={colors.mutedSmall} />
         <Text style={[font.caption, styles.noteTexte]}>
-          Les photos sont stockées dans l’espace privé de l’application ({MAX_PHOTOS} maximum), puis envoyées au bureau.
+          Les photos sont stockées dans l’espace privé de l’application ({MAX_PHOTOS} maximum), puis envoyées au bureau. (*) Photo obligatoire.
         </Text>
       </View>
     </Screen>

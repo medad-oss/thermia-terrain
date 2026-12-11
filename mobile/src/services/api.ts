@@ -89,6 +89,13 @@ export function fetchIntervention(token: string, id: string): Promise<Interventi
   return request<Intervention>(`/interventions/${id}`, { token });
 }
 
+/** Onglet Calendrier : interventions du technicien à partir de la date donnée. */
+export function fetchPlanning(token: string, depuis: string): Promise<{ depuis: string; interventions: Intervention[] }> {
+  return request<{ depuis: string; interventions: Intervention[] }>(`/planning?depuis=${encodeURIComponent(depuis)}`, {
+    token,
+  });
+}
+
 export function fetchPieces(token: string): Promise<Piece[]> {
   return request<Piece[]>('/pieces', { token });
 }

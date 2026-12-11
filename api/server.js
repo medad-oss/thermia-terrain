@@ -121,6 +121,11 @@ function signaturePublique(sig) {
   };
 }
 
+function technicienPublic(t) {
+  if (!t) return null;
+  return { id: t.id, nom: t.nom, prenom: t.prenom, telephone: t.telephone, actif: t.actif };
+}
+
 function populate(iv) {
   if (!iv) return null;
   return {
@@ -128,6 +133,11 @@ function populate(iv) {
     client: trouver('clients', iv.clientId),
     adresse: trouver('adresses', iv.adresseId),
     equipement: trouver('equipements', iv.equipementId),
+    // Une intervention a un seul responsable et zéro ou plusieurs assistants.
+    equipe: (iv.equipe || [{ technicienId: iv.technicienId, role: 'responsable' }]).map((membre) => ({
+      ...membre,
+      technicien: technicienPublic(trouver('techniciens', membre.technicienId)),
+    })),
     signature: signaturePublique(trouver('signatures', iv.signatureId)),
     photos: state.photos
       .filter((p) => p.interventionId === iv.id)
@@ -203,6 +213,22 @@ server.get('/journee', (req, res) => {
     .sort((a, b) => a.creneauDebut.localeCompare(b.creneauDebut))
     .map(populate);
   res.json({ date, interventions, pieces: state.pieces });
+});
+
+// Onglet Calendrier : interventions du technicien à partir d'aujourd'hui.
+server.get('/planning', (req, res) => {
+  const depuis = typeof req.query.depuis === 'string' && req.query.depuis ? req.query.depuis : isoJour(0);
+  const interventions = state.interventions
+    .filter((iv) => iv.technicienId === req.technicienId && iv.date > depuis)
+    .sort((a, b) => a.date.localeCompare(b.date) || a.creneauDebut.localeCompare(b.creneauDebut))
+    .map(populate);
+  res.json({ depuis, interventions });
+});
+
+// Planificateur de garde : contact de l'onglet SOS.
+server.get('/planificateur', (_req, res) => {
+  const planificateur = (state.planificateurs || [])[0] || null;
+  res.json(planificateur);
 });
 
 server.get('/interventions/:id', (req, res) => {
@@ -303,6 +329,24 @@ function traiterMutation(mutation, technicienId) {
         synchronisee: true,
         base64: payload.base64 || '',
       });
+      break;
+    }
+    // Le technicien prévient le planificateur : panne ou client absent.
+    case 'sos': {
+      if (!payload.message || String(payload.message).trim().length < 5) {
+        return { clientMutationId, status: 400, message: 'Décrivez le problème (au moins 5 caractères).' };
+      }
+      state.sos = state.sos || [];
+      state.sos.push({
+        id: `sos_${Date.now()}_${state.sos.length}`,
+        interventionId: iv.id,
+        technicienId: iv.technicienId,
+        type: payload.type || 'panne',
+        message: payload.message,
+        position: payload.position || null,
+        recuLe: horodatageServeur,
+      });
+      iv.sosDernier = { type: payload.type || 'panne', envoyeLe: horodatageServeur };
       break;
     }
     case 'signature': {
