@@ -14,7 +14,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { RootStackParamList } from '../navigation/types';
 import { useApp } from '../store/AppContext';
-import { colors, font, spacing, touch } from '../theme';
+import { colors, font, radius, shadow, spacing, touch } from '../theme';
 import { OfflineBanner } from './OfflineBanner';
 
 interface Props {
@@ -30,7 +30,10 @@ interface Props {
   chargement?: boolean;
 }
 
-/** Coque commune : en-tête bleu nuit, bandeau hors ligne global, pied d'action. */
+/**
+ * Coque commune de la maquette : en-tête sur fond crème, titre 30 px,
+ * bouton retour rond, bandeau hors ligne, pied d'action sans bordure.
+ */
 export function Screen({
   titre,
   sousTitre,
@@ -53,66 +56,47 @@ export function Screen({
   return (
     <View style={styles.ecran}>
       <View style={[styles.entete, { paddingTop: insets.top + spacing.sm }]}>
-        <View style={styles.enteteLigne}>
-          {onRetour ? (
-            <Pressable
-              onPress={onRetour}
-              accessibilityRole="button"
-              accessibilityLabel="Retour"
-              hitSlop={8}
-              style={styles.iconeBouton}
-            >
-              <Ionicons name="chevron-back" size={28} color={colors.surface} />
-            </Pressable>
-          ) : (
-            <View style={styles.logo}>
-              <Ionicons name="flame" size={22} color={colors.surface} />
-              <Text style={styles.logoTexte}>Thermia</Text>
-            </View>
-          )}
+        {onRetour ? (
+          <Pressable
+            onPress={onRetour}
+            accessibilityRole="button"
+            accessibilityLabel="Retour"
+            hitSlop={8}
+            style={styles.retour}
+          >
+            <Ionicons name="chevron-back" size={24} color={colors.primary} />
+          </Pressable>
+        ) : null}
 
+        <View style={styles.enteteLigne}>
           <View style={styles.enteteTextes}>
-            <Text style={styles.titre} numberOfLines={1}>
+            <Text style={[font.display, styles.titre]} numberOfLines={2}>
               {titre}
             </Text>
             {sousTitre ? (
-              <Text style={styles.sousTitre} numberOfLines={1}>
+              <Text style={[font.subtitle, styles.sousTitre]} numberOfLines={2}>
                 {sousTitre}
               </Text>
             ) : null}
           </View>
 
           {raccourcis ? (
-            <View style={styles.actions}>
-              <Pressable
-                onPress={() => navigation.navigate('Synchronisation')}
-                accessibilityRole="button"
-                accessibilityLabel={enAttente > 0 ? `Onglet synchronisation, ${enAttente} envoi(s) en attente` : 'Onglet synchronisation'}
-                style={styles.iconeBouton}
-              >
-                <Ionicons
-                  name={synchronisation ? 'sync' : 'cloud-upload-outline'}
-                  size={26}
-                  color={colors.surface}
-                />
-                {enAttente > 0 ? (
-                  <View style={styles.pastille}>
-                    <Text style={styles.pastilleTexte}>{enAttente > 9 ? '9+' : enAttente}</Text>
-                  </View>
-                ) : null}
-              </Pressable>
-              <Pressable
-                onPress={() => navigation.navigate('Compte')}
-                accessibilityRole="button"
-                accessibilityLabel="Onglet compte"
-                style={styles.iconeBouton}
-              >
-                <Ionicons name="help-circle-outline" size={26} color={colors.surface} />
-              </Pressable>
-            </View>
-          ) : (
-            <View style={styles.actions} />
-          )}
+            <Pressable
+              onPress={() => navigation.navigate('Synchronisation')}
+              accessibilityRole="button"
+              accessibilityLabel={
+                enAttente > 0 ? `Synchronisation, ${enAttente} envoi(s) en attente` : 'Synchronisation'
+              }
+              style={styles.rond}
+            >
+              <Ionicons name={synchronisation ? 'sync' : 'sync-outline'} size={22} color={colors.primary} />
+              {enAttente > 0 ? (
+                <View style={styles.pastille}>
+                  <Text style={styles.pastilleTexte}>{enAttente > 9 ? '9+' : enAttente}</Text>
+                </View>
+              ) : null}
+            </Pressable>
+          ) : null}
         </View>
       </View>
 
@@ -126,7 +110,7 @@ export function Screen({
       ) : defilant ? (
         <ScrollView
           style={styles.contenu}
-          contentContainerStyle={[styles.contenuInterne, { paddingBottom: pied ? spacing.xl : spacing.xxl }]}
+          contentContainerStyle={styles.contenuInterne}
           keyboardShouldPersistTaps="handled"
           refreshControl={
             onRafraichir ? (
@@ -158,83 +142,76 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   entete: {
-    backgroundColor: colors.primary,
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.md,
+    paddingHorizontal: spacing.xl,
+    paddingBottom: 14,
   },
   enteteLigne: {
     flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: touch.min,
-    gap: spacing.sm,
-  },
-  logo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    minWidth: 88,
-  },
-  logoTexte: {
-    color: colors.surface,
-    fontSize: 20,
-    fontWeight: '700',
+    alignItems: 'flex-start',
+    gap: spacing.md,
   },
   enteteTextes: {
     flex: 1,
+    gap: 7,
   },
   titre: {
-    color: colors.surface,
-    fontSize: 20,
-    fontWeight: '700',
+    color: colors.text,
   },
   sousTitre: {
-    color: '#D7E3F0',
-    fontSize: 14,
-    marginTop: 2,
+    color: colors.muted,
+    fontWeight: '400',
+    fontSize: 16,
+    lineHeight: 22,
   },
-  actions: {
-    flexDirection: 'row',
-    gap: spacing.xs,
-    minWidth: 88,
-    justifyContent: 'flex-end',
-  },
-  iconeBouton: {
-    minWidth: touch.min,
-    minHeight: touch.min,
+  retour: {
+    width: touch.min,
+    height: touch.min,
+    borderRadius: touch.min / 2,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
+    marginBottom: spacing.xs,
+    ...shadow.button,
+  },
+  rond: {
+    width: touch.min,
+    height: touch.min,
+    borderRadius: touch.min / 2,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...shadow.button,
   },
   pastille: {
     position: 'absolute',
-    top: 6,
-    right: 4,
-    backgroundColor: colors.surface,
-    borderRadius: 10,
-    minWidth: 20,
-    height: 20,
+    top: 2,
+    right: 2,
+    backgroundColor: colors.primary,
+    borderRadius: radius.pill,
+    minWidth: 18,
+    height: 18,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 4,
   },
   pastilleTexte: {
-    color: colors.primary,
-    fontSize: 12,
+    color: colors.surface,
+    fontSize: 11,
     fontWeight: '700',
   },
   contenu: {
     flex: 1,
   },
   contenuInterne: {
-    padding: spacing.lg,
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.lg,
     gap: spacing.md,
   },
   pied: {
-    backgroundColor: colors.surface,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
-    gap: spacing.md,
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.md,
+    gap: spacing.sm,
   },
   chargement: {
     flex: 1,
@@ -243,6 +220,6 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   chargementTexte: {
-    color: colors.mutedSmall,
+    color: colors.muted,
   },
 });

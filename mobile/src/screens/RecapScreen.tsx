@@ -12,7 +12,6 @@ import { Button } from '../components/Button';
 import { Banner } from '../components/Banner';
 import { Card } from '../components/Card';
 import { CheckRow } from '../components/CheckRow';
-import { Etape } from '../components/Etape';
 import { useApp } from '../store/AppContext';
 import type { RootStackParamList } from '../navigation/types';
 import type { CompteRendu } from '../domain/models';
@@ -92,7 +91,7 @@ export function RecapScreen({ route, navigation }: Props) {
   return (
     <Screen
       titre="Récapitulatif"
-      sousTitre={`${client} · ${formatCreneau(intervention.creneauDebut)}`}
+      sousTitre="Étape 5 sur 5"
       onRetour={() => navigation.goBack()}
       pied={
         !dejaTerminee && modifiable ? (
@@ -125,8 +124,6 @@ export function RecapScreen({ route, navigation }: Props) {
         )
       }
     >
-      <Etape numero={5} titre="Récapitulatif" detail={`${client} · ${formatCreneau(intervention.creneauDebut)}`} />
-
       {erreur ? <Banner ton="erreur" texte={erreur} onFermer={() => setErreur(null)} /> : null}
       {!enLigne ? (
         <Banner

@@ -2,9 +2,9 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useApp } from '../store/AppContext';
-import { colors, spacing } from '../theme';
+import { colors, radius, spacing } from '../theme';
 
-/** Bandeau global, jamais fermable (validé en revue client). */
+/** Bandeau global de la maquette : bandeau sombre, jamais fermable. */
 export function OfflineBanner() {
   const { enLigne, synchronisation, enAttente } = useApp();
 
@@ -12,20 +12,20 @@ export function OfflineBanner() {
 
   if (!enLigne) {
     return (
-      <View style={[styles.banniere, { backgroundColor: colors.offlineBg }]} accessibilityRole="alert">
-        <Ionicons name="cloud-offline-outline" size={22} color={colors.warningText} />
+      <View style={styles.banniere} accessibilityRole="alert">
+        <Ionicons name="cloud-offline-outline" size={22} color={colors.surface} />
         <Text style={styles.texte}>
-          Hors ligne. Vos saisies sont enregistrées.
-          {enAttente > 0 ? ` ${enAttente} en attente d’envoi.` : ''}
+          Hors ligne. L’envoi reprendra tout seul au retour du réseau.
+          {enAttente > 0 ? ` ${enAttente} en attente.` : ''}
         </Text>
       </View>
     );
   }
 
   return (
-    <View style={[styles.banniere, { backgroundColor: colors.infoBg }]} accessibilityRole="alert">
-      <Ionicons name="sync-outline" size={22} color={colors.primary} />
-      <Text style={[styles.texte, { color: colors.primary }]}>Synchronisation en cours…</Text>
+    <View style={styles.banniere} accessibilityRole="alert">
+      <Ionicons name="sync-outline" size={22} color={colors.surface} />
+      <Text style={styles.texte}>Synchronisation en cours…</Text>
     </View>
   );
 }
@@ -34,14 +34,18 @@ const styles = StyleSheet.create({
   banniere: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.md,
+    gap: spacing.md,
+    backgroundColor: colors.banner,
+    borderRadius: radius.field,
+    paddingVertical: 14,
     paddingHorizontal: spacing.lg,
+    marginHorizontal: spacing.xl,
+    marginBottom: spacing.sm,
   },
   texte: {
     flex: 1,
-    fontSize: 16,
+    color: colors.surface,
+    fontSize: 15,
     lineHeight: 21,
-    color: colors.warningText,
   },
 });

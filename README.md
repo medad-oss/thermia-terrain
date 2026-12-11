@@ -94,7 +94,7 @@ Principes respectés :
 - **Séparation écrans / composants / services d'accès aux données** : aucun écran ne fait de `fetch` ni d'`AsyncStorage`.
 - **Domaine sans dépendance React Native** : `domain/` est testable dans Node (29 tests).
 - **Hors ligne d'abord** : on écrit en local, on empile une mutation, on envoie si le réseau est là.
-- **Une seule source de vérité pour le thème** : `src/theme/index.ts` reprend la charte de l'étape 2.
+- **Une seule source de vérité pour le thème** : `src/theme/index.ts` reprend la maquette HTML (fond crème, boutons pilule, cartes rayon 20).
 
 ---
 
@@ -225,7 +225,7 @@ Le détail complet (US → écran → cas d'utilisation → règle → fichier) 
 ## 7. Accessibilité et RGPD
 
 - Zones tactiles **≥ 56 × 56 px** (spec : 48), boutons pleine largeur de 64 px, écart ≥ 8 px : utilisables avec des gants.
-- Corps de texte **18 px**, contrastes AA vérifiés dans la charte, information jamais portée par la couleur seule (couleur + icône + libellé).
+- Corps de texte **17 px**, contrastes AA vérifiés dans la charte, information jamais portée par la couleur seule (couleur + icône + libellé).
 - Chaque bouton et champ a un `accessibilityLabel` / `accessibilityHint` ; la taille de police système est respectée (pas de `maxFontSizeMultiplier` sous 1,3).
 - Données personnelles : adresse, digicode et téléphone affichés uniquement au technicien affecté (RG02) ; les photos restent dans l'espace privé de l'application (RG16) ; aucune donnée de géolocalisation n'est stockée ; le jeton expire au bout de 12 h (RG14). Les durées de conservation (dossier 10 ans, photos 5 ans, signature 10 ans) sont dans [`docs/01-analyse/06-exigences-non-fonctionnelles.md`](docs/01-analyse/06-exigences-non-fonctionnelles.md).
 

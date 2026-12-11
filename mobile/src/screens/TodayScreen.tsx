@@ -1,9 +1,9 @@
 /**
- * S2 — Liste des interventions du jour (US02, US11, US15).
- * États : chargement, vide, hors ligne (cache), erreur réseau.
+ * Liste des interventions du jour (US02, US11, US15) — maquette HTML.
+ * Une seule liste triée par heure, un état vide, bandeaux de message.
  */
 import React, { useCallback, useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Screen } from '../components/Screen';
@@ -13,21 +13,12 @@ import { InterventionCard } from '../components/InterventionCard';
 import { useApp } from '../store/AppContext';
 import type { RootStackParamList } from '../navigation/types';
 import { formatDateLongueCapitalisee, todayISO } from '../domain/format';
-import { isEnCours, isTerminal } from '../domain/statuts';
 import type { Intervention } from '../domain/models';
-import { colors, font, spacing } from '../theme';
+import { spacing } from '../theme';
 
 export function TodayScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const {
-    interventions,
-    rafraichir,
-    queue,
-    message,
-    erreur,
-    pret,
-    viderMessage,
-  } = useApp();
+  const { interventions, rafraichir, queue, message, erreur, pret, viderMessage } = useApp();
   const [rafraichissement, setRafraichissement] = useState(false);
 
   const actualiser = useCallback(async () => {
@@ -36,20 +27,15 @@ export function TodayScreen() {
     setRafraichissement(false);
   }, [rafraichir]);
 
-  const { enCours, aFaire, traitees } = useMemo(() => {
-    const triees = [...interventions].sort((a, b) => a.creneauDebut.localeCompare(b.creneauDebut));
-    return {
-      enCours: triees.filter((i) => isEnCours(i.statut)),
-      aFaire: triees.filter((i) => i.statut === 'planifiee'),
-      traitees: triees.filter((i) => isTerminal(i.statut)),
-    };
-  }, [interventions]);
+  const triees = useMemo(
+    () => [...interventions].sort((a, b) => a.creneauDebut.localeCompare(b.creneauDebut)),
+    [interventions],
+  );
 
   const aDesEnvois = (intervention: Intervention) =>
     queue.some((m) => m.interventionId === intervention.id && m.statut !== 'echec');
 
   const ouvrir = (id: string) => navigation.navigate('Intervention', { id });
-
   const nombre = interventions.length;
 
   return (
@@ -71,45 +57,19 @@ export function TodayScreen() {
           actionLabel="Actualiser"
           onAction={actualiser}
         />
-      ) : null}
-
-      {enCours.length > 0 ? (
-        <View style={styles.section}>
-          <Text style={[font.subtitle, styles.sectionTitre]}>En cours</Text>
-          {enCours.map((i) => (
+      ) : (
+        <View style={styles.liste}>
+          {triees.map((i) => (
             <InterventionCard key={i.id} intervention={i} onPress={() => ouvrir(i.id)} aEnvoyer={aDesEnvois(i)} />
           ))}
         </View>
-      ) : null}
-
-      {aFaire.length > 0 ? (
-        <View style={styles.section}>
-          <Text style={[font.subtitle, styles.sectionTitre]}>À faire</Text>
-          {aFaire.map((i) => (
-            <InterventionCard key={i.id} intervention={i} onPress={() => ouvrir(i.id)} aEnvoyer={aDesEnvois(i)} />
-          ))}
-        </View>
-      ) : null}
-
-      {traitees.length > 0 ? (
-        <View style={styles.section}>
-          <Text style={[font.subtitle, styles.sectionTitre]}>Traitées</Text>
-          {traitees.map((i) => (
-            <InterventionCard key={i.id} intervention={i} onPress={() => ouvrir(i.id)} aEnvoyer={aDesEnvois(i)} />
-          ))}
-        </View>
-      ) : null}
-
+      )}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  section: {
+  liste: {
     gap: spacing.md,
-    marginTop: spacing.sm,
-  },
-  sectionTitre: {
-    color: colors.primary,
   },
 });

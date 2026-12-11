@@ -17,14 +17,15 @@ interface Props {
   testID?: string;
 }
 
-const FONDS: Record<Variante, { fond: string; texte: string; bordure?: string }> = {
-  primary: { fond: colors.primary, texte: colors.surface },
-  secondary: { fond: colors.surface, texte: colors.primary, bordure: colors.primary },
-  danger: { fond: colors.danger, texte: colors.surface },
-  dangerOutline: { fond: colors.surface, texte: colors.dangerText, bordure: colors.danger },
-  ghost: { fond: 'transparent', texte: colors.primary },
+const PALETTES: Record<Variante, { fond: string; texte: string; bordure?: string; hauteur: number }> = {
+  primary: { fond: colors.primary, texte: colors.surface, hauteur: touch.button },
+  secondary: { fond: colors.surface, texte: colors.primary, bordure: colors.primary, hauteur: touch.button },
+  danger: { fond: colors.danger, texte: colors.surface, hauteur: touch.button },
+  dangerOutline: { fond: colors.surface, texte: colors.danger, bordure: colors.danger, hauteur: touch.button },
+  ghost: { fond: 'transparent', texte: colors.muted, hauteur: touch.min },
 };
 
+/** Bouton pilule de la maquette : 56 px, rayon 28, texte 17 px semi-gras. */
 export function Button({
   label,
   onPress,
@@ -36,7 +37,7 @@ export function Button({
   style,
   testID,
 }: Props) {
-  const palette = FONDS[variante];
+  const palette = PALETTES[variante];
   const inactif = desactive || charge;
 
   return (
@@ -51,10 +52,11 @@ export function Button({
       style={({ pressed }) => [
         styles.base,
         {
+          minHeight: palette.hauteur,
           backgroundColor: desactive ? colors.disabled : palette.fond,
           borderColor: palette.bordure ?? 'transparent',
           borderWidth: palette.bordure ? 2 : 0,
-          opacity: pressed && !inactif ? 0.85 : 1,
+          opacity: pressed && !inactif ? 0.9 : 1,
         },
         style,
       ]}
@@ -66,16 +68,16 @@ export function Button({
           {icone ? (
             <Ionicons
               name={icone}
-              size={24}
+              size={20}
               color={desactive ? colors.disabledText : palette.texte}
               style={styles.icone}
             />
           ) : null}
           <Text
-            style={[font.bodyStrong, { color: desactive ? colors.disabledText : palette.texte, textAlign: 'center' }]}
+            style={[font.button, { color: desactive ? colors.disabledText : palette.texte, textAlign: 'center' }]}
             numberOfLines={2}
           >
-            {charge ? 'Envoi…' : label}
+            {label}
           </Text>
         </>
       )}
@@ -85,9 +87,8 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: touch.button,
     borderRadius: radius.button,
-    paddingHorizontal: 16,
+    paddingHorizontal: 18,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -96,3 +97,4 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
 });
+

@@ -1,7 +1,6 @@
 /**
- * Onglet SOS — joindre le planificateur en cas de panne ou de client absent.
- * La position part une seule fois : aucun suivi en continu de la position.
- * Envoi hors ligne possible : le message rejoint la file de synchronisation.
+ * Onglet SOS — signaler une panne, maquette HTML : carte de position, une question,
+ * deux boutons. La position part une seule fois : aucun suivi en continu.
  */
 import React, { useEffect, useState } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
@@ -10,12 +9,10 @@ import { Screen } from '../components/Screen';
 import { Button } from '../components/Button';
 import { Banner } from '../components/Banner';
 import { Field } from '../components/Field';
-import { Card, InfoRow, SectionCard } from '../components/Card';
-import { EmptyState } from '../components/EmptyState';
 import { useApp } from '../store/AppContext';
 import { PLANIFICATEUR, formaterTelephone } from '../services/bureau';
 import { positionActuelle } from '../services/localisation';
-import { colors, font, radius, spacing } from '../theme';
+import { colors, font, spacing } from '../theme';
 
 const MIN_MESSAGE = 5;
 
@@ -33,9 +30,7 @@ export function SosScreen() {
   }, [candidates, interventionId]);
 
   const choisie = interventions.find((i) => i.id === interventionId);
-  const adresse = choisie?.adresse
-    ? `${choisie.adresse.rue}, ${choisie.adresse.codePostal} ${choisie.adresse.ville}`
-    : 'Adresse du rendez-vous en cours';
+  const adresse = choisie?.adresse ? `${choisie.adresse.rue}, ${choisie.adresse.ville}` : 'Adresse du rendez-vous';
 
   const appeler = async () => {
     const url = `tel:${PLANIFICATEUR.telephone.replace(/\s/g, '')}`;
@@ -48,22 +43,18 @@ export function SosScreen() {
     setErreur(null);
     setInfo(null);
     if (!choisie) {
-      setErreur('Choisissez d’abord le rendez-vous concerné.');
+      setErreur('Aucun rendez-vous ouvert : appelez le planificateur.');
       return;
     }
     if (message.trim().length < MIN_MESSAGE) {
-      setErreur('Décrivez le problème en quelques mots.');
+      setErreur('Décrivez la panne en quelques mots.');
       return;
     }
     setCharge(true);
     try {
       const position = await positionActuelle();
       await envoyerSos(choisie.id, 'panne', message.trim(), position);
-      setInfo(
-        position
-          ? 'Position et message enregistrés. Le planificateur les reçoit dès que le réseau est disponible.'
-          : 'Message enregistré, sans coordonnées GPS : le planificateur utilise l’adresse du rendez-vous.',
-      );
+      setInfo('Signalement envoyé au planificateur.');
       setMessage('');
     } catch (error) {
       setErreur(error instanceof Error ? error.message : 'Envoi impossible.');
@@ -73,147 +64,85 @@ export function SosScreen() {
   };
 
   return (
-    <Screen titre="Signaler une panne" sousTitre="Planificateur de garde" raccourcis={false}>
+    <Screen
+      titre="Signaler une panne"
+      sousTitre="Envoyer ma position au planificateur"
+      raccourcis={false}
+      pied={
+        <>
+          <Button
+            label="Envoyer ma position"
+            onPress={envoyer}
+            charge={charge}
+            desactive={!choisie || message.trim().length < MIN_MESSAGE}
+          />
+          <Button label="Annuler" variante="ghost" onPress={() => setMessage('')} />
+        </>
+      }
+    >
+      {info ? <Banner ton="succes" texte={info} onFermer={() => setInfo(null)} /> : null}
+      {erreur ? <Banner ton="erreur" texte={erreur} onFermer={() => setErreur(null)} /> : null}
       {!enLigne ? (
         <Banner
           ton="attention"
-          texte="Pas de réseau : appuyez sur « Appeler le planificateur ». Le message écrit partira au retour du réseau."
+          texte="Pas de réseau : le message partira au retour du réseau. Pour joindre tout de suite le planificateur, téléphonez."
         />
       ) : null}
-      {info ? <Banner ton="succes" texte={info} onFermer={() => setInfo(null)} /> : null}
-      {erreur ? <Banner ton="erreur" texte={erreur} onFermer={() => setErreur(null)} /> : null}
 
-      <Card style={styles.plannificateur}>
-        <View style={styles.lignePlannificateur}>
-          <View style={styles.avatar}>
-            <Ionicons name="headset-outline" size={26} color={colors.surface} />
-          </View>
-          <View style={styles.textes}>
-            <Text style={[font.subtitle, { color: colors.primary }]}>
-              {PLANIFICATEUR.prenom} {PLANIFICATEUR.nom}
-            </Text>
-            <Text style={[font.caption, { color: colors.mutedSmall }]}>{PLANIFICATEUR.role}</Text>
-            <Text style={[font.body, { color: colors.primary }]}>{formaterTelephone(PLANIFICATEUR.telephone)}</Text>
-          </View>
+      <View style={styles.carte}>
+        <View style={styles.pin}>
+          <Ionicons name="location" size={30} color={colors.primary} />
         </View>
-        <Button label="Appeler le planificateur" icone="call-outline" onPress={appeler} />
-      </Card>
+        <Text style={[font.bodyStrong, styles.adresse]}>{adresse}</Text>
+      </View>
 
-      <SectionCard titre="Client absent" icone="person-remove-outline">
-        <Text style={[font.body, { color: colors.primary }]}>
-          Personne ne répond ? Appelez le planificateur : il prend l’intervention en charge et fixe un nouveau rendez-vous
-          avec le client. Déclarez ensuite l’absence sur la fiche du rendez-vous.
-        </Text>
-        <Button
-          label="Appeler le planificateur"
-          variante="secondary"
-          icone="call-outline"
-          onPress={appeler}
-        />
-      </SectionCard>
+      <Text style={[font.subtitle, styles.note]}>
+        Votre position est envoyée une seule fois. Il n’y a aucun suivi en continu.
+      </Text>
 
-      <SectionCard titre="Signaler une panne" icone="construct-outline">
-        <Text style={[font.body, { color: colors.primary }]}>
-          Votre position est envoyée une seule fois, avec votre message. Il n’y a aucun suivi en continu.
-        </Text>
+      <Field
+        label="Que se passe-t-il ?"
+        valeur={message}
+        onChangeText={setMessage}
+        placeholder="Décrivez la panne"
+        multiligne
+        nombreLignes={4}
+      />
 
-        {candidates.length === 0 ? (
-          <EmptyState
-            icone="checkmark-done-outline"
-            titre="Aucun rendez-vous ouvert"
-            message="Tous vos rendez-vous du jour sont terminés. Appelez le planificateur pour signaler une panne."
-          />
-        ) : (
-          <>
-            <Text style={[font.meta, { color: colors.mutedSmall }]}>Rendez-vous concerné</Text>
-            <View style={styles.choix}>
-              {candidates.map((iv) => {
-                const actif = iv.id === interventionId;
-                return (
-                  <Text
-                    key={iv.id}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected: actif }}
-                    onPress={() => setInterventionId(iv.id)}
-                    style={[
-                      font.meta,
-                      styles.option,
-                      actif && { backgroundColor: colors.primary, color: colors.surface, borderColor: colors.primary },
-                    ]}
-                  >
-                    {iv.creneauDebut} · {iv.client ? `${iv.client.prenom} ${iv.client.nom}` : iv.reference}
-                  </Text>
-                );
-              })}
-            </View>
-
-            <InfoRow etiquette="Position utilisée" valeur={adresse} />
-
-            <Field
-              label="Que se passe-t-il ?"
-              valeur={message}
-              onChangeText={setMessage}
-              placeholder="Ex. : camion en panne, je ne peux pas rejoindre le rendez-vous."
-              multiligne
-              nombreLignes={4}
-              aide="Un seul envoi : aucune position n’est transmise en continu."
-            />
-
-            <Button
-              label="Envoyer ma position"
-              icone="navigate-outline"
-              onPress={envoyer}
-              charge={charge}
-              desactive={!choisie || message.trim().length < MIN_MESSAGE}
-              aide="Envoie le message et la position actuelle au planificateur"
-            />
-            <Button label="Annuler" variante="ghost" onPress={() => setMessage('')} />
-            {enAttente > 0 ? (
-              <Text style={[font.caption, { color: colors.mutedSmall }]}>
-                {enAttente} envoi(s) déjà en attente sur ce téléphone. Voir l’onglet Synchronisation.
-              </Text>
-            ) : null}
-          </>
-        )}
-      </SectionCard>
+      <Button label="Appeler le planificateur" variante="secondary" onPress={appeler} />
+      <Text style={[font.caption, styles.note]}>
+        {PLANIFICATEUR.prenom} {PLANIFICATEUR.nom} · {formaterTelephone(PLANIFICATEUR.telephone)}
+        {enAttente > 0 ? ` · ${enAttente} envoi(s) en attente` : ''}
+      </Text>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  plannificateur: {
-    gap: spacing.md,
-  },
-  lignePlannificateur: {
-    flexDirection: 'row',
-    gap: spacing.md,
-    alignItems: 'center',
-  },
-  avatar: {
-    width: 48,
-    height: 48,
+  carte: {
+    height: 240,
     borderRadius: 24,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.routeTint,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.md,
+    padding: spacing.xl,
+  },
+  pin: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  textes: {
-    flex: 1,
-    gap: 2,
+  adresse: {
+    color: colors.text,
+    textAlign: 'center',
   },
-  choix: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-  },
-  option: {
-    minHeight: 48,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.border,
-    color: colors.primary,
-    overflow: 'hidden',
+  note: {
+    color: colors.muted,
+    fontWeight: '400',
+    textAlign: 'center',
   },
 });

@@ -3,8 +3,18 @@ import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, font, radius, shadow, spacing } from '../theme';
 
+/** Carte blanche de la maquette : rayon 20, padding 16, ombre douce. */
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   return <View style={[styles.carte, style]}>{children}</View>;
+}
+
+/** Libellé de section de la maquette : 15 px, gris chaud. */
+export function SectionLabel({ children }: { children: string }) {
+  return (
+    <Text style={[font.meta, styles.label]} accessibilityRole="header">
+      {children}
+    </Text>
+  );
 }
 
 export function SectionCard({
@@ -19,14 +29,14 @@ export function SectionCard({
   action?: ReactNode;
 }) {
   return (
-    <Card>
-      <View style={styles.entete}>
-        {icone ? <Ionicons name={icone} size={22} color={colors.primary} /> : null}
-        <Text style={[font.subtitle, styles.titre]}>{titre}</Text>
+    <View style={styles.section}>
+      <View style={styles.enteteLabel}>
+        {icone ? <Ionicons name={icone} size={18} color={colors.muted} /> : null}
+        <SectionLabel>{titre}</SectionLabel>
         {action}
       </View>
-      {children}
-    </Card>
+      <Card>{children}</Card>
+    </View>
   );
 }
 
@@ -43,7 +53,7 @@ export function InfoRow({
   return (
     <View style={styles.ligne} accessible accessibilityLabel={`${etiquette} : ${valeur}`}>
       <Text style={[font.meta, styles.etiquette]}>{etiquette}</Text>
-      <Text style={[accent ? font.bodyStrong : font.body, styles.valeur, accent && { color: colors.primary }]}>
+      <Text style={[accent ? font.bodyStrong : font.body, styles.valeur, accent && { color: colors.text }]}>
         {valeur}
       </Text>
     </View>
@@ -57,14 +67,17 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     ...shadow.card,
   },
-  entete: {
+  section: {
+    gap: spacing.sm,
+  },
+  enteteLabel: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    marginBottom: spacing.md,
   },
-  titre: {
-    color: colors.primary,
+  label: {
+    color: colors.muted,
+    fontWeight: '500',
     flex: 1,
   },
   ligne: {
@@ -75,11 +88,11 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   etiquette: {
-    color: colors.mutedSmall,
+    color: colors.muted,
     flexShrink: 1,
   },
   valeur: {
-    color: colors.primary,
+    color: colors.text,
     flex: 1.4,
     textAlign: 'right',
   },

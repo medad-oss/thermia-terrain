@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thermia Terrain — Prototype HTML</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+:root{--bg:#faf7f2;--blue:#0f4c81;--border:#e3e6eb;--ink:#111827;--muted:#5f564b;--surface:#fff;--route:#dce8f4;--todo:#e9e3d8;--shadow:0 2px 10px #0f172914}
+*{box-sizing:border-box}body{margin:0;background:#e9e7e2;color:var(--ink);font-family:Inter,Arial,sans-serif;display:flex;justify-content:center;min-height:100vh;padding:24px 12px}
+.phone{width:min(100%,390px);min-height:min(844px,calc(100vh - 48px));background:var(--bg);border:1.5px solid var(--border);border-radius:32px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 55px #18202b1c}
+.status{height:42px;flex:none;display:flex;justify-content:space-between;padding:14px 28px 6px;font-size:15px;font-weight:600}
+.screen{display:none;flex:1;min-height:0;flex-direction:column}.screen.active{display:flex}
+.content{padding:4px 20px 16px;overflow:auto;flex:1}
+h1{font-size:30px;line-height:1.25;margin:0;font-weight:700;letter-spacing:-.7px}h2{font-size:32px;line-height:1.25;margin:0;font-weight:700;letter-spacing:-.7px}
+.sub{font-size:16px;line-height:1.4;color:var(--muted);margin:7px 0 0}
+.header{padding:4px 20px 14px;display:flex;flex-direction:column;gap:6px;flex:none}
+.back{width:48px;height:48px;border:0;border-radius:24px;background:white;box-shadow:var(--shadow);font-size:24px;color:var(--blue);cursor:pointer;margin-bottom:4px}
+.brand{padding:44px 20px 16px;display:flex;flex-direction:column;gap:18px;flex:1}
+.logo{width:72px;height:72px;border-radius:22px;background:var(--blue);color:white;display:grid;place-items:center;font-size:38px;font-weight:700}
+.brand h1{font-size:30px}.brand .intro{font-size:17px;color:var(--muted);line-height:1.4;margin:0 0 8px}
+.field{display:flex;flex-direction:column;gap:6px;margin:0 0 18px}.field label{font-size:15px;font-weight:500;color:var(--muted)}
+input,textarea{width:100%;border:1.5px solid var(--border);border-radius:16px;background:white;padding:16px 18px;font:17px Inter,Arial;color:var(--ink);outline:none}textarea{resize:vertical;min-height:100px;line-height:1.4}input:focus,textarea:focus{border-color:var(--blue)}
+.footer{padding:12px 20px 28px;display:flex;flex-direction:column;gap:8px;flex:none}
+.btn{min-height:56px;border:0;border-radius:28px;background:var(--blue);color:white;font:600 17px Inter,Arial;cursor:pointer;padding:12px 18px}.btn.secondary{background:white;color:var(--blue);border:2px solid var(--blue)}.btn.ghost{background:transparent;color:var(--muted);min-height:48px}.btn:active,.back:active{transform:scale(.99)}
+.iconbtn{height:48px;width:48px;border:0;border-radius:24px;background:white;box-shadow:var(--shadow);font-size:22px;color:var(--blue);cursor:pointer}
+.topline{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.topline .sub{margin-top:4px}
+.card{background:white;border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.intervention{cursor:pointer;border:1px solid transparent}.intervention:hover{border-color:#b9c9d8}
+.cardtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.time{font-size:15px;color:var(--muted);font-weight:600}
+.pill{display:inline-flex;align-items:center;padding:7px 14px;border-radius:99px;font-size:14px;font-weight:600}.pill.route{background:var(--route);color:#1f4e79}.pill.todo{background:var(--todo);color:#4a433a}.pill.pending{background:#f0eee9;color:#625b50;white-space:nowrap}
+.client{font-size:18px;font-weight:700;margin-bottom:5px}.detail-line{font-size:15px;color:var(--muted);line-height:1.5}
+.section-label{font-size:15px;color:var(--muted);font-weight:500;margin:0 0 8px}.section{margin-bottom:18px}
+.team-row{display:flex;align-items:center;gap:12px;padding:9px 0}.avatar{width:40px;height:40px;border-radius:50%;background:var(--route);color:var(--blue);display:grid;place-items:center;font-weight:700}.team-row small{display:block;color:var(--muted);margin-top:3px}.team-row .role{margin-left:auto;font-size:13px;color:var(--muted)}
+.mapbox{height:240px;background:var(--route);border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}.pin{width:64px;height:64px;border-radius:32px;background:white;display:grid;place-items:center;font-size:30px;box-shadow:var(--shadow)}
+.notice{background:#1f2937;color:white;border-radius:16px;padding:14px 16px;line-height:1.4;display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.queue{display:flex;justify-content:space-between;align-items:center;gap:10px}.queue strong{display:block;font-size:15px}.queue small{display:block;color:var(--muted);margin-top:5px}
+.photo-area{background:var(--todo);border-radius:28px;flex:1;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;color:var(--muted);font-size:17px;line-height:1.4}
+.camera{height:80px;width:80px;background:white;border-radius:40px;display:grid;place-items:center;font-size:32px}
+.progress{height:7px;background:#e9e3d8;border-radius:9px;overflow:hidden;margin-top:12px}.progress span{display:block;width:45%;height:100%;background:var(--blue)}
+.smallnote{text-align:center;color:var(--muted);font-size:13px;line-height:1.4}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#17212d;color:#fff;padding:12px 16px;border-radius:12px;font-size:14px;box-shadow:var(--shadow);display:none;max-width:90%;z-index:5}
+@media(max-width:480px){body{padding:0;background:var(--bg)}.phone{width:100%;min-height:100vh;border:0;border-radius:0;box-shadow:none}.footer{padding-bottom:max(24px,env(safe-area-inset-bottom))}}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status"><span>9:41</span><span>5G　▰</span></div>
+
+  <section class="screen active" id="login">
+    <div class="brand">
+      <div class="logo">T</div><h1>Thermia Terrain</h1>
+      <p class="intro">Connectez-vous pour voir vos interventions du jour.</p>
+      <div class="field"><label for="matricule">Matricule</label><input id="matricule" value="T-018"></div>
+      <div class="field"><label for="code">Code à 4 chiffres</label><input id="code" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></div>
+    </div>
+    <div class="footer"><button class="btn" onclick="login()">Se connecter</button></div>
+  </section>
+
+  <section class="screen" id="day">
+    <header class="header"><div class="topline"><div><h2>Aujourd’hui</h2><p class="sub">Jeudi 12 mars · 4 interventions</p></div><button class="iconbtn" onclick="go('sync')" aria-label="Synchronisation">↻</button></div></header>
+    <main class="content">
+      <article class="card intervention" onclick="go('detail')"><div class="cardtop"><span class="time">08:00 – 09:30</span><span class="pill route">↗ En route</span></div><div class="client">Mme Nadia Dubois</div><div class="detail-line">12 rue de la République, 93200 Saint-Denis<br>Entretien chaudière</div></article>
+      <article class="card intervention" onclick="go('detail')"><div class="cardtop"><span class="time">10:00 – 11:00</span><span class="pill todo">◷ À faire</span></div><div class="client">M. Laurent Petit</div><div class="detail-line">8 avenue Victor Hugo, Saint-Ouen<br>Dépannage chauffage</div></article>
+      <article class="card intervention" onclick="go('detail')"><div class="cardtop"><span class="time">11:30 – 12:30</span><span class="pill todo">◷ À faire</span></div><div class="client">Mme Claire Martin</div><div class="detail-line">24 rue des Écoles, Aubervilliers<br>Contrôle chaudière</div></article>
+      <article class="card intervention" onclick="go('detail')"><div class="cardtop"><span class="time">14:00 – 15:30</span><span class="pill todo">◷ À faire</span></div><div class="client">M. Bernard Leroy</div><div class="detail-line">3 place de la Mairie, Pantin<br>Entretien annuel</div></article>
+    </main>
+  </section>
+
+  <section class="screen" id="detail">
+    <header class="header"><button class="back" onclick="go('day')">‹</button><h1>Mme Nadia Dubois</h1><p class="sub">Entretien chaudière · 08:00 – 09:30</p></header>
+    <main class="content">
+      <div class="section"><p class="section-label">Adresse</p><div style="font-size:17px;line-height:1.45;margin-bottom:12px">12 rue de la République<br>93200 Saint-Denis · 2e étage, digicode 14A2B</div><div class="topline"><button class="btn secondary" style="flex:1" onclick="toast('Ouverture de l’itinéraire…')">Itinéraire</button><button class="btn secondary" style="flex:1" onclick="toast('Appel du client…')">Appeler</button></div></div>
+      <div class="section"><p class="section-label">À faire sur place</p><div class="detail-line" style="font-size:16px;color:var(--ink)">Entretien annuel. Bruit anormal au démarrage. Prévenir avant d’entrer (chien dans la cour).</div></div>
+      <div class="section"><p class="section-label">Équipe</p><div class="card"><div class="team-row"><span class="avatar">DM</span><div><b>Daniel Moreau</b><small>Technicien</small></div><span class="role">Responsable</span></div><div class="team-row"><span class="avatar">KS</span><div><b>Karim Said</b><small>Technicien</small></div><span class="role">Assistant</span></div><div class="team-row"><span class="avatar">LM</span><div><b>Léa Martin</b><small>Technicienne</small></div><span class="role">Assistant</span></div></div></div>
+    </main>
+    <div class="footer"><button class="btn" onclick="go('photo')">Je suis sur place</button><div class="topline"><button class="btn secondary" style="flex:1" onclick="toast('Absence signalée au planificateur')">Client absent</button><button class="btn secondary" style="flex:1" onclick="go('breakdown')">Signaler une panne</button></div></div>
+  </section>
+
+  <section class="screen" id="photo">
+    <header class="header"><button class="back" onclick="go('detail')">‹</button><h1>Photo avant</h1><p class="sub">Étape 1 sur 5 · Obligatoire</p></header>
+    <main class="content" style="display:flex"><div class="photo-area"><div class="camera">▣</div>Photographiez l’équipement avant d’intervenir.<input id="photoFile" type="file" accept="image/*" capture="environment" style="max-width:100%;font-size:13px"></div></main>
+    <div class="footer"><p class="smallnote">L’intervention démarre après cette photo.</p><button class="btn" onclick="go('report')">Prendre la photo / Continuer</button></div>
+  </section>
+
+  <section class="screen" id="report">
+    <header class="header"><button class="back" onclick="go('photo')">‹</button><h1>Compte rendu</h1><p class="sub">Étape 2 sur 5</p></header>
+    <main class="content">
+      <div class="field"><label>Travaux réalisés</label><textarea>Entretien complet, remplacement des joints de brûleur et du filtre gaz.</textarea></div>
+      <div class="field"><label>Observations</label><textarea placeholder="Facultatif"></textarea></div>
+      <div class="section"><p class="section-label">Pièces utilisées</p><div class="card"><div class="queue"><span>Joint de brûleur Ø60</span><b>× 2</b></div><hr style="border:0;border-top:1px solid var(--border)"><div class="queue"><span>Filtre gaz 3/4</span><b>× 1</b></div></div></div>
+    </main>
+    <div class="footer"><button class="btn" onclick="toast('Compte rendu enregistré sur cet appareil');go('sync')">Enregistrer et continuer</button></div>
+  </section>
+
+  <section class="screen" id="breakdown">
+    <header class="header"><button class="back" onclick="go('detail')">‹</button><h1>Signaler une panne</h1><p class="sub">Envoyer ma position au planificateur</p></header>
+    <main class="content">
+      <div class="mapbox"><div class="pin">⌖</div><b>47 av. Jean Jaurès, Aubervilliers</b></div>
+      <p class="sub" style="margin:14px 0 22px">Votre position est envoyée une seule fois. Il n’y a aucun suivi en continu.</p>
+      <div class="field"><label>Que se passe-t-il ?</label><textarea placeholder="Décrivez la panne"></textarea></div>
+    </main>
+    <div class="footer"><button class="btn" onclick="toast('Signalement envoyé au planificateur')">Envoyer ma position</button><button class="btn ghost" onclick="go('detail')">Annuler</button></div>
+  </section>
+
+  <section class="screen" id="sync">
+    <header class="header"><button class="back" onclick="go('day')">‹</button><h1>Synchronisation</h1><p class="sub">3 éléments à envoyer</p></header>
+    <main class="content">
+      <div class="notice">⌁ <span>Hors ligne. L’envoi reprendra tout seul au retour du réseau.</span></div>
+      <div class="card queue"><div><strong>Dubois · Clôture</strong><small>3 photos, signature</small></div><span class="pill pending">En attente</span></div>
+      <div class="card queue"><div><strong>Petit · Compte rendu</strong><small>Enregistré à 12:31</small></div><span class="pill pending">En attente</span></div>
+      <div class="card queue"><div><strong>Martin · Photos</strong><small>2 photos</small></div><span class="pill pending">En attente</span></div>
+    </main>
+    <div class="footer"><p class="smallnote">Dernière synchronisation réussie : 08:04</p><button class="btn secondary" onclick="toast('Nouvelle tentative de synchronisation')">Réessayer</button></div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+let previous='day';
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');if(id!=='sync')previous=id;window.scrollTo(0,0)}
+function login(){const code=document.getElementById('code').value;if(code.length!==4){toast('Veuillez saisir votre code à 4 chiffres.');return}go('day')}
+let toastTimer;
+function toast(message){const el=document.getElementById('toast');el.textContent=message;el.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display='none',2600)}
+</script>
+</body>
+</html>

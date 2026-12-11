@@ -1,15 +1,15 @@
 /**
- * Onglet Synchronisation — file d'envoi (US12, US13).
- * Trois états : hors ligne (en attente), en cours, échec avec nouvelle tentative.
+ * Onglet Synchronisation — maquette HTML : une liste de cartes, capsule « En attente »,
+ * note de dernière synchronisation et bouton « Réessayer » dans le pied.
  */
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Screen } from '../components/Screen';
 import { Button } from '../components/Button';
 import { Banner } from '../components/Banner';
 import { Card } from '../components/Card';
 import { EmptyState } from '../components/EmptyState';
+import { EnAttenteBadge } from '../components/StatusBadge';
 import { useApp } from '../store/AppContext';
 import type { Mutation } from '../domain/models';
 import { formatHeure } from '../domain/format';
@@ -24,46 +24,37 @@ export function SyncQueueScreen() {
 
   const client = (mutation: Mutation) => {
     const intervention = interventions.find((i) => i.id === mutation.interventionId);
-    const nom = intervention?.client?.nom;
-    return nom ?? intervention?.reference ?? mutation.interventionId;
+    return intervention?.client?.nom ?? intervention?.reference ?? mutation.interventionId;
   };
 
-  const sousTitre =
-    total === 0
-      ? 'Tout est envoyé'
-      : `${total} élément${total > 1 ? 's' : ''} à envoyer`;
+  const sousTitre = total === 0 ? 'Tout est envoyé' : `${total} élément${total > 1 ? 's' : ''} à envoyer`;
 
   return (
     <Screen
       titre="Synchronisation"
       sousTitre={sousTitre}
+      raccourcis={false}
       pied={
-        <Button
-          label={synchronisation ? 'Synchronisation en cours…' : 'Synchroniser maintenant'}
-          icone="sync-outline"
-          onPress={() => void synchroniser()}
-          charge={synchronisation}
-          desactive={!enLigne || queue.length === 0}
-          aide={!enLigne ? 'Sans réseau, les envois attendent' : 'Envoie tous les éléments en attente'}
-        />
+        <>
+          <Text style={[font.caption, styles.pied]}>
+            {derniereSynchro
+              ? `Dernière synchronisation réussie : ${formatHeure(derniereSynchro)}`
+              : 'Aucune synchronisation réussie pour l’instant.'}
+          </Text>
+          <Button
+            label={synchronisation ? 'Synchronisation en cours…' : 'Réessayer'}
+            variante="secondary"
+            onPress={() => void synchroniser()}
+            charge={synchronisation}
+            desactive={!enLigne || total === 0}
+          />
+        </>
       }
     >
-      {!enLigne ? (
-        <Banner ton="attention" texte="Hors ligne. L’envoi reprendra tout seul au retour du réseau." />
-      ) : null}
-      {enLigne && synchronisation ? (
-        <Banner
-          ton="info"
-          texte={`Réseau retrouvé · Synchronisation en cours · ${Math.max(0, total - enAttente.length)} sur ${total}`}
-        />
-      ) : null}
+      {!enLigne ? <Banner ton="attention" texte="Hors ligne. L’envoi reprendra tout seul au retour du réseau." /> : null}
       {echecs.length > 0 ? (
-        <Banner
-          ton="erreur"
-          texte="Un envoi a échoué. Vos données restent sur le téléphone : appuyez sur « Réessayer maintenant »."
-        />
+        <Banner ton="erreur" texte="Un envoi a échoué. Vos données restent sur le téléphone." />
       ) : null}
-
       {total === 0 ? (
         <EmptyState
           icone="cloud-done-outline"
@@ -73,86 +64,64 @@ export function SyncQueueScreen() {
       ) : null}
 
       {enAttente.map((mutation) => (
-        <Card key={mutation.id} style={styles.item}>
-          <View style={styles.ligne}>
-            <Ionicons
-              name={mutation.statut === 'en_cours' ? 'sync-outline' : 'time-outline'}
-              size={24}
-              color={mutation.statut === 'en_cours' ? colors.primary : colors.place}
-            />
-            <View style={styles.textes}>
-              <Text style={[font.bodyStrong, { color: colors.text }]}>
-                {client(mutation)} · {mutation.label}
-              </Text>
-              <Text style={[font.caption, { color: colors.muted }]}>
-                Enregistré à {formatHeure(mutation.creeLe)}
-                {mutation.tentatives > 0 ? ` · ${mutation.tentatives} tentative(s)` : ''}
-              </Text>
-              {mutation.derniereErreur ? (
-                <Text style={[font.caption, { color: colors.warningText }]}>{mutation.derniereErreur}</Text>
-              ) : null}
-            </View>
-            <Text style={[font.caption, { color: mutation.statut === 'en_cours' ? colors.primary : colors.place }]}>
-              {mutation.statut === 'en_cours' ? 'Envoi en cours' : 'En attente'}
+        <Card key={mutation.id} style={styles.carte}>
+          <View style={styles.textes}>
+            <Text style={[font.meta, { color: colors.text, fontWeight: '700' }]}>
+              {client(mutation)} · {mutation.label}
             </Text>
+            <Text style={[font.caption, { color: colors.muted, marginTop: 5 }]}>
+              Enregistré à {formatHeure(mutation.creeLe)}
+              {mutation.tentatives > 0 ? ` · ${mutation.tentatives} tentative(s)` : ''}
+            </Text>
+            {mutation.derniereErreur ? (
+              <Text style={[font.caption, { color: colors.muted, marginTop: 2 }]}>{mutation.derniereErreur}</Text>
+            ) : null}
           </View>
+          {mutation.statut === 'en_cours' ? (
+            <Text style={[font.caption, { color: colors.primary }]}>Envoi en cours</Text>
+          ) : (
+            <EnAttenteBadge nombre={enAttente.length} />
+          )}
         </Card>
       ))}
 
       {echecs.map((mutation) => (
-        <Card key={mutation.id} style={[styles.item, styles.echec]}>
-          <View style={styles.ligne}>
-            <Ionicons name="alert-circle" size={24} color={colors.danger} />
-            <View style={styles.textes}>
-              <Text style={[font.bodyStrong, { color: colors.text }]}>
-                {client(mutation)} · {mutation.label}
-              </Text>
-              <Text style={[font.caption, { color: colors.dangerText }]}>
-                {mutation.derniereErreur ?? 'Envoi refusé par le serveur.'}
-              </Text>
-            </View>
-            <Text style={[font.caption, { color: colors.dangerText }]}>Échec</Text>
+        <Card key={mutation.id} style={styles.carte}>
+          <View style={styles.textes}>
+            <Text style={[font.meta, { color: colors.text, fontWeight: '700' }]}>
+              {client(mutation)} · {mutation.label}
+            </Text>
+            <Text style={[font.caption, { color: colors.muted, marginTop: 5 }]}>
+              {mutation.derniereErreur ?? 'Envoi refusé par le serveur.'}
+            </Text>
           </View>
           <Button
-            label="Réessayer maintenant"
-            variante="secondary"
-            icone="refresh-outline"
+            label="Réessayer"
+            variante="ghost"
             onPress={() => void relancer(mutation.id)}
             desactive={!enLigne}
-            aide="Remet cet envoi dans la file"
+            style={styles.bouton}
           />
         </Card>
       ))}
 
-      <Text style={[font.caption, styles.pied]}>Vous pouvez quitter cet écran, l’envoi continue.</Text>
-      <Text style={[font.caption, styles.pied]}>
-        Vos données restent sur ce téléphone tant qu’elles ne sont pas envoyées.
-      </Text>
-      {derniereSynchro ? (
-        <Text style={[font.caption, styles.pied]}>
-          Dernière synchronisation réussie : {formatHeure(derniereSynchro)}
-        </Text>
-      ) : null}
+      <Text style={[font.caption, styles.pied]}>Vos données restent sur ce téléphone tant qu’elles ne sont pas envoyées.</Text>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  item: {
-    gap: spacing.md,
-  },
-  echec: {
-    borderColor: colors.danger,
-    borderWidth: 1,
-  },
-  ligne: {
+  carte: {
     flexDirection: 'row',
+    alignItems: 'center',
     gap: spacing.md,
-    alignItems: 'flex-start',
   },
   textes: {
     flex: 1,
-    gap: 2,
+  },
+  bouton: {
+    minHeight: 40,
+    paddingHorizontal: spacing.sm,
   },
   pied: {
     color: colors.muted,

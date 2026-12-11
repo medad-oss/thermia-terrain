@@ -11,7 +11,6 @@ import { Button } from '../components/Button';
 import { Banner } from '../components/Banner';
 import { Field } from '../components/Field';
 import { SectionCard } from '../components/Card';
-import { Etape } from '../components/Etape';
 import { useApp } from '../store/AppContext';
 import type { RootStackParamList } from '../navigation/types';
 import { isModifiable } from '../domain/rules';
@@ -124,7 +123,7 @@ export function SignatureScreen({ route, navigation }: Props) {
   return (
     <Screen
       titre="Signature du client"
-      sousTitre={nomDefaut ? `Client : ${nomDefaut}` : undefined}
+      sousTitre="Étape 4 sur 5"
       onRetour={() => navigation.goBack()}
       pied={
         signatureExistante ? (
@@ -147,8 +146,6 @@ export function SignatureScreen({ route, navigation }: Props) {
       }
     >
       {erreur ? <Banner ton="erreur" texte={erreur} onFermer={() => setErreur(null)} /> : null}
-
-      <Etape numero={4} titre="Signature du client" detail="Signez ici avec le doigt" />
 
       {!modifiable ? <Banner ton="info" texte="Intervention terminée : la signature est en lecture seule." /> : null}
       {signatureExistante && !signatureExistante.refus ? (

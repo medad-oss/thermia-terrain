@@ -12,21 +12,21 @@ interface Props {
   onPress?: () => void;
 }
 
-/** Contrôle du récapitulatif : couleur + icône + texte (jamais la couleur seule). */
+/** Ligne du récapitulatif : couleur + icône + texte (jamais la couleur seule). */
 export function CheckRow({ ok, attention = false, label, detail, onPress }: Props) {
   const couleur = ok ? colors.success : attention ? colors.warning : colors.danger;
   const contenu = (
     <>
       <Ionicons
         name={ok ? 'checkmark-circle' : attention ? 'alert-circle-outline' : 'alert-circle'}
-        size={26}
+        size={24}
         color={couleur}
       />
       <View style={styles.textes}>
-        <Text style={[font.bodyStrong, { color: colors.primary }]}>{label}</Text>
-        <Text style={[font.caption, { color: ok || attention ? colors.mutedSmall : colors.dangerText }]}>{detail}</Text>
+        <Text style={[font.title, { color: colors.text }]}>{label}</Text>
+        <Text style={[font.meta, { color: colors.muted }]}>{detail}</Text>
       </View>
-      {onPress ? <Ionicons name="chevron-forward" size={22} color={colors.muted} /> : null}
+      {onPress ? <Ionicons name="chevron-forward" size={20} color={colors.muted} /> : null}
     </>
   );
 
@@ -56,10 +56,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     minHeight: touch.min,
-    paddingVertical: spacing.xs,
+    paddingVertical: 6,
   },
   textes: {
     flex: 1,
-    gap: 2,
+    gap: 3,
   },
 });

@@ -31,8 +31,8 @@ const theme = {
     ...DefaultTheme.colors,
     primary: colors.primary,
     background: colors.background,
-    card: colors.primary,
-    text: colors.primary,
+    card: colors.background,
+    text: colors.text,
     border: colors.border,
   },
 };
@@ -137,11 +137,11 @@ export function RootNavigator() {
           tabBarActiveTintColor: colors.primary,
           tabBarInactiveTintColor: colors.muted,
           tabBarStyle: {
-            backgroundColor: colors.surface,
+            backgroundColor: colors.background,
             borderTopColor: colors.border,
             paddingTop: 6,
           },
-          tabBarLabelStyle: { fontSize: 10, fontWeight: '600' },
+          tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
           tabBarIcon: ({ color }) => (
             <Ionicons
               name={route.name === 'Synchronisation' && synchronisation ? 'sync' : ICONES[route.name]}

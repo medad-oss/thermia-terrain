@@ -15,11 +15,13 @@ interface Props {
 export function EmptyState({ icone = 'sunny-outline', titre, message, actionLabel, onAction }: Props) {
   return (
     <View style={styles.conteneur}>
-      <Ionicons name={icone} size={56} color={colors.muted} />
+      <View style={styles.rond}>
+        <Ionicons name={icone} size={30} color={colors.primary} />
+      </View>
       <Text style={[font.title, styles.titre]}>{titre}</Text>
-      <Text style={[font.body, styles.message]}>{message}</Text>
+      <Text style={[font.meta, styles.message]}>{message}</Text>
       {actionLabel && onAction ? (
-        <Button label={actionLabel} onPress={onAction} variante="secondary" icone="refresh-outline" style={styles.action} />
+        <Button label={actionLabel} onPress={onAction} variante="secondary" style={styles.action} />
       ) : null}
     </View>
   );
@@ -32,12 +34,20 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xxl,
     gap: spacing.md,
   },
+  rond: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   titre: {
-    color: colors.primary,
+    color: colors.text,
     textAlign: 'center',
   },
   message: {
-    color: colors.mutedSmall,
+    color: colors.muted,
     textAlign: 'center',
   },
   action: {

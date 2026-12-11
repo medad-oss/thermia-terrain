@@ -1,34 +1,22 @@
 /**
- * S5 — Compte rendu et pièces (US06, US07).
+ * Étape 2 — compte rendu et pièces (US06, US07), maquette HTML.
  * Sauvegarde locale automatique : quitter l'écran ne perd rien (US06 AC3).
- * Aucun prix n'est affiché (revue client #3).
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Screen } from '../components/Screen';
 import { Button } from '../components/Button';
 import { Banner } from '../components/Banner';
-import { Etape } from '../components/Etape';
+import { Card, SectionLabel } from '../components/Card';
 import { Field } from '../components/Field';
-import { Card, SectionCard } from '../components/Card';
-import { Stepper } from '../components/Stepper';
 import { useApp } from '../store/AppContext';
 import type { RootStackParamList } from '../navigation/types';
 import type { LignePiece } from '../domain/models';
 import { isReportValid, isModifiable, dureeEnMinutes } from '../domain/rules';
-import { formatDuree } from '../domain/format';
-import { colors, font, radius, spacing, touch } from '../theme';
+import { colors, font, spacing } from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Report'>;
-
-const PHRASES = [
-  'Entretien annuel complet effectué, appareil conforme.',
-  'Dépannage effectué, appareil remis en service et testé.',
-  'Pièce remplacée, contrôle d’étanchéité réalisé.',
-  'Installation mise en service, réglages et explications au client.',
-];
 
 export function ReportScreen({ route, navigation }: Props) {
   const { interventions, pieces, chargerBrouillon, enregistrerBrouillon, enLigne } = useApp();
@@ -40,7 +28,6 @@ export function ReportScreen({ route, navigation }: Props) {
   const [lignes, setLignes] = useState<LignePiece[]>([]);
   const [recherche, setRecherche] = useState('');
   const [hydrate, setHydrate] = useState(false);
-  const [enregistreLe, setEnregistreLe] = useState<Date | null>(null);
 
   const modifiable = intervention ? isModifiable(intervention.statut) : false;
 
@@ -101,7 +88,7 @@ export function ReportScreen({ route, navigation }: Props) {
           quantite: l.quantite,
         })),
         enregistreLe: new Date().toISOString(),
-      }).then(() => setEnregistreLe(new Date()));
+      });
     }, 400);
     return () => {
       if (timer.current) clearTimeout(timer.current);
@@ -113,7 +100,7 @@ export function ReportScreen({ route, navigation }: Props) {
     if (q.length < 2) return [];
     return pieces
       .filter((p) => p.designation.toLowerCase().includes(q) || p.reference.toLowerCase().includes(q))
-      .slice(0, 6);
+      .slice(0, 4);
   }, [pieces, recherche]);
 
   const ajouterPiece = (pieceId: string) => {
@@ -141,12 +128,8 @@ export function ReportScreen({ route, navigation }: Props) {
     setRecherche('');
   };
 
-  const changerQuantite = (pieceId: string, quantite: number) => {
-    setLignes((actuelles) =>
-      quantite <= 0
-        ? actuelles.filter((l) => l.pieceId !== pieceId)
-        : actuelles.map((l) => (l.pieceId === pieceId ? { ...l, quantite } : l)),
-    );
+  const retirerPiece = (pieceId: string) => {
+    setLignes((actuelles) => actuelles.filter((l) => l.pieceId !== pieceId));
   };
 
   const continuer = async () => {
@@ -180,178 +163,114 @@ export function ReportScreen({ route, navigation }: Props) {
   return (
     <Screen
       titre="Compte rendu"
-      sousTitre={intervention.client ? `${intervention.client.prenom} ${intervention.client.nom}` : undefined}
+      sousTitre="Étape 2 sur 5"
       onRetour={() => navigation.goBack()}
       pied={
         <Button
-          label="Continuer"
-          icone="arrow-forward"
+          label="Enregistrer et continuer"
           onPress={continuer}
           desactive={!valide || !modifiable}
-          aide="Passe à la photo après"
           testID="continuer-photos"
         />
       }
     >
-      <Etape
-        numero={2}
-        titre="Compte rendu"
-        detail={intervention.client ? `${intervention.client.prenom} ${intervention.client.nom}` : undefined}
-      />
       {!modifiable ? (
         <Banner ton="info" texte="Intervention terminée : le compte rendu est en lecture seule." />
       ) : null}
-      {!enLigne ? (
-        <Banner ton="attention" texte="Hors ligne : votre compte rendu est enregistré sur le téléphone." />
-      ) : null}
+      {!enLigne ? <Banner ton="attention" texte="Hors ligne : votre compte rendu est enregistré sur le téléphone." /> : null}
 
-      <SectionCard titre="Travaux réalisés" icone="construct-outline">
-        <Field
-          label="Ce que vous avez fait"
-          valeur={travaux}
-          onChangeText={setTravaux}
-          placeholder="Exemple : entretien annuel de la chaudière, nettoyage du brûleur…"
-          multiligne
-          nombreLignes={5}
-          editable={modifiable}
-          aide={`${travaux.trim().length}/${10} caractères minimum.`}
-        />
-        <View style={styles.phrases}>
-          {PHRASES.map((phrase) => (
-            <Pressable
-              key={phrase}
-              onPress={() => setTravaux((t) => (t.trim().length ? `${t.trim()} ${phrase}` : phrase))}
-              disabled={!modifiable}
-              accessibilityRole="button"
-              accessibilityLabel={`Insérer : ${phrase}`}
-              style={({ pressed }) => [styles.phrase, pressed && { opacity: 0.75 }]}
-            >
-              <Ionicons name="add-circle-outline" size={20} color={colors.primary} />
-              <Text style={[font.caption, styles.phraseTexte]}>{phrase}</Text>
-            </Pressable>
-          ))}
-        </View>
-      </SectionCard>
+      <Field
+        label="Travaux réalisés"
+        valeur={travaux}
+        onChangeText={setTravaux}
+        placeholder="Exemple : entretien annuel de la chaudière, remplacement des joints…"
+        multiligne
+        nombreLignes={5}
+        editable={modifiable}
+        aide={`${travaux.trim().length}/10 caractères minimum.`}
+      />
 
-      <SectionCard titre="Observations" icone="chatbox-ellipses-outline">
-        <Field
-          label="Remarques pour le bureau (facultatif)"
-          valeur={observations}
-          onChangeText={setObservations}
-          placeholder="Exemple : le client signale un bruit au démarrage."
-          multiligne
-          nombreLignes={3}
-          editable={modifiable}
-        />
-      </SectionCard>
+      <Field
+        label="Observations"
+        valeur={observations}
+        onChangeText={setObservations}
+        placeholder="Facultatif"
+        multiligne
+        nombreLignes={3}
+        editable={modifiable}
+      />
 
-      <SectionCard titre="Durée réelle" icone="timer-outline">
-        <Text style={[font.meta, { color: colors.muted }]}>
-          Durée : {formatDuree(duree)}, calculée à partir du démarrage.
-        </Text>
-        <Stepper
-          label="durée en minutes"
-          valeur={duree}
-          onChange={setDuree}
-          min={15}
-          max={600}
-          pas={15}
-          suffixe="min"
-        />
-      </SectionCard>
-
-      <SectionCard titre="Pièces utilisées" icone="cube-outline">
-        <Field
-          label="Ajouter une pièce"
-          valeur={recherche}
-          onChangeText={setRecherche}
-          placeholder="Nom ou référence (exemple : joint de brûleur)"
-          editable={modifiable}
-          aide="Tapez au moins 2 caractères."
-        />
-        {filtrees.map((piece) => (
-          <Pressable
-            key={piece.id}
-            onPress={() => ajouterPiece(piece.id)}
-            accessibilityRole="button"
-            accessibilityLabel={`Ajouter ${piece.designation}`}
-            style={({ pressed }) => [styles.resultat, pressed && { opacity: 0.75 }]}
-          >
-            <View style={styles.resultatTextes}>
-              <Text style={[font.body, { color: colors.primary }]}>{piece.designation}</Text>
-              <Text style={[font.caption, { color: colors.mutedSmall }]}>
-                {piece.reference} · {piece.unite}
-              </Text>
-            </View>
-            <Ionicons name="add-circle" size={28} color={colors.action} />
-          </Pressable>
-        ))}
-
-        {lignes.length === 0 ? (
-          <Text style={[font.meta, { color: colors.mutedSmall }]}>Aucune pièce ajoutée.</Text>
-        ) : (
-          lignes.map((ligne) => (
-            <Card key={ligne.pieceId} style={styles.lignePiece}>
-              <View style={styles.resultatTextes}>
-                <Text style={[font.body, { color: colors.primary }]}>{ligne.designation}</Text>
-                <Text style={[font.caption, { color: colors.mutedSmall }]}>
-                  {ligne.reference} · {ligne.unite}
-                </Text>
+      <View style={styles.section}>
+        <SectionLabel>Pièces utilisées</SectionLabel>
+        <Card>
+          {lignes.length === 0 ? (
+            <Text style={[font.meta, { color: colors.muted }]}>Aucune pièce ajoutée.</Text>
+          ) : (
+            lignes.map((ligne, index) => (
+              <View key={ligne.pieceId}>
+                {index > 0 ? <View style={styles.separateur} /> : null}
+                <Pressable
+                  onLongPress={() => retirerPiece(ligne.pieceId)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${ligne.designation}, quantité ${ligne.quantite}. Appui long pour retirer.`}
+                  style={styles.piece}
+                >
+                  <Text style={[font.meta, { color: colors.text, flex: 1 }]}>{ligne.designation}</Text>
+                  <Text style={[font.meta, { color: colors.text, fontWeight: '700' }]}>× {ligne.quantite}</Text>
+                </Pressable>
               </View>
-              <Stepper
-                label={`quantité de ${ligne.designation}`}
-                valeur={ligne.quantite}
-                onChange={(q) => changerQuantite(ligne.pieceId, q)}
-                min={0}
-                max={99}
-              />
-            </Card>
-          ))
-        )}
-      </SectionCard>
+            ))
+          )}
+        </Card>
 
-      <Text style={[font.caption, { color: colors.mutedSmall, textAlign: 'center' }]}>
-        {enregistreLe ? `Brouillon enregistré à ${enregistreLe.toLocaleTimeString('fr-FR').slice(0, 5)}.` : 'Brouillon enregistré automatiquement.'}
-      </Text>
+        {modifiable ? (
+          <>
+            <Field
+              label="Ajouter une pièce"
+              valeur={recherche}
+              onChangeText={setRecherche}
+              placeholder="Nom ou référence (exemple : joint de brûleur)"
+              aide="Tapez au moins 2 caractères."
+            />
+            {filtrees.map((piece) => (
+              <Pressable
+                key={piece.id}
+                onPress={() => ajouterPiece(piece.id)}
+                accessibilityRole="button"
+                accessibilityLabel={`Ajouter ${piece.designation}`}
+                style={({ pressed }) => [styles.resultat, pressed && { opacity: 0.7 }]}
+              >
+                <Text style={[font.meta, { color: colors.text }]}>{piece.designation}</Text>
+                <Text style={[font.caption, { color: colors.muted }]}>{piece.reference}</Text>
+              </Pressable>
+            ))}
+          </>
+        ) : null}
+      </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  phrases: {
+  section: {
     gap: spacing.sm,
-    marginTop: spacing.md,
   },
-  phrase: {
+  piece: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
-    minHeight: touch.min,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.button,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    gap: spacing.md,
+    minHeight: 40,
+    paddingVertical: 6,
   },
-  phraseTexte: {
-    flex: 1,
-    color: colors.primary,
+  separateur: {
+    height: 1,
+    backgroundColor: colors.border,
   },
   resultat: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    minHeight: touch.min,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  resultatTextes: {
-    flex: 1,
-    gap: 2,
-  },
-  lignePiece: {
-    gap: spacing.md,
-    marginTop: spacing.sm,
-    padding: spacing.md,
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.md,
+    borderRadius: 12,
+    backgroundColor: colors.surface,
   },
 });

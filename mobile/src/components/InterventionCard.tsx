@@ -1,6 +1,5 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import type { Intervention } from '../domain/models';
 import { colors, font, radius, shadow, spacing } from '../theme';
 import { StatusBadge } from './StatusBadge';
@@ -12,6 +11,7 @@ const TYPES: Record<Intervention['type'], string> = {
   installation: 'Installation',
 };
 
+/** Carte de la liste du jour : heure + capsule, nom 18 px, adresse, type. */
 export function InterventionCard({
   intervention,
   onPress,
@@ -23,43 +23,35 @@ export function InterventionCard({
 }) {
   const client = intervention.client;
   const nom = client ? `${client.prenom} ${client.nom}` : `Client ${intervention.clientId}`;
-  const ville = intervention.adresse?.ville ?? '';
+  const adresse = intervention.adresse;
   const heure = `${formatCreneau(intervention.creneauDebut)} – ${formatCreneau(intervention.creneauFin)}`;
 
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${heure}, ${nom}, ${ville}, ${TYPES[intervention.type]}`}
+      accessibilityLabel={`${heure}, ${nom}, ${TYPES[intervention.type]}`}
       accessibilityHint="Ouvre la fiche de l’intervention"
-      style={({ pressed }) => [styles.carte, pressed && { opacity: 0.85 }]}
+      style={({ pressed }) => [styles.carte, pressed && { opacity: 0.9 }]}
     >
       <View style={styles.haut}>
         <Text style={[font.meta, styles.heure]}>{heure}</Text>
-        <StatusBadge statut={intervention.statut} petit />
+        <StatusBadge statut={intervention.statut} />
       </View>
 
       <Text style={[font.title, styles.nom]} numberOfLines={1}>
         {nom}
       </Text>
-
-      <View style={styles.bas}>
-        <Ionicons name="location-outline" size={18} color={colors.mutedSmall} />
-        <Text style={[font.meta, styles.meta]} numberOfLines={1}>
-          {ville} · {TYPES[intervention.type]}
+      {adresse ? (
+        <Text style={[font.meta, styles.detail]} numberOfLines={1}>
+          {adresse.rue}, {adresse.codePostal} {adresse.ville}
         </Text>
-        {intervention.priorite === 'haute' ? (
-          <View style={styles.priorite}>
-            <Ionicons name="alert-circle" size={14} color={colors.dangerText} />
-            <Text style={[font.caption, { color: colors.dangerText, fontWeight: '600' }]}>Urgent</Text>
-          </View>
-        ) : null}
-      </View>
+      ) : null}
+      <Text style={[font.meta, styles.detail]}>{TYPES[intervention.type]}</Text>
 
       {aEnvoyer ? (
         <View style={styles.envoi}>
-          <Ionicons name="cloud-upload-outline" size={16} color={colors.warningText} />
-          <Text style={[font.caption, { color: colors.warningText }]}>Envoi en attente</Text>
+          <Text style={[font.caption, { color: colors.pending }]}>En attente d’envoi</Text>
         </View>
       ) : null}
     </Pressable>
@@ -70,10 +62,10 @@ const styles = StyleSheet.create({
   carte: {
     backgroundColor: colors.surface,
     borderRadius: radius.card,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.lg,
-    gap: 6,
-    minHeight: 112,
+    padding: spacing.lg,
+    gap: 5,
+    borderWidth: 1,
+    borderColor: 'transparent',
     ...shadow.card,
   },
   haut: {
@@ -81,33 +73,20 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     gap: spacing.sm,
+    marginBottom: 5,
   },
   heure: {
-    color: colors.mutedSmall,
+    color: colors.muted,
     fontWeight: '600',
   },
   nom: {
-    color: colors.primary,
+    color: colors.text,
   },
-  bas: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  meta: {
-    color: colors.mutedSmall,
-    flexShrink: 1,
-  },
-  priorite: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-    marginLeft: 'auto',
+  detail: {
+    color: colors.muted,
+    lineHeight: 22,
   },
   envoi: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
     marginTop: 2,
   },
 });

@@ -1,21 +1,20 @@
 /**
- * S1 — Connexion (US01). Matricule + code à 4 chiffres.
+ * S1 — Connexion (US01). Maquette HTML : marque, deux champs, bouton pilule.
  * RG15 : verrouillage 5 minutes après 5 codes erronés. La première connexion exige le réseau.
  */
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Linking, Platform, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { Screen } from '../components/Screen';
+import { KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '../components/Button';
 import { Field } from '../components/Field';
 import { Banner } from '../components/Banner';
 import { useApp } from '../store/AppContext';
 import { AuthError } from '../services/auth';
-import { API_BASE_URL } from '../services/config';
-import { colors, font, radius, spacing } from '../theme';
+import { colors, font, spacing, radius } from '../theme';
 
 export function LoginScreen() {
   const { connexion } = useApp();
+  const insets = useSafeAreaInsets();
   const [identifiant, setIdentifiant] = useState('');
   const [code, setCode] = useState('');
   const [erreur, setErreur] = useState<string | null>(null);
@@ -46,30 +45,28 @@ export function LoginScreen() {
     }
   };
 
-  const remplirDemo = () => {
-    setIdentifiant('T-018');
-    setCode('1842');
-    setErreur(null);
-  };
-
   return (
-    <Screen titre="Connexion" raccourcis={false}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <View style={styles.entete}>
-          <Ionicons name="flame" size={56} color={colors.action} />
-          <Text style={styles.marque}>Thermia Terrain</Text>
-          <Text style={[font.meta, styles.slogan]}>
-            Connectez-vous pour voir vos interventions du jour.
-          </Text>
+    <View style={[styles.ecran, { paddingTop: insets.top + 44 }]}>
+      <KeyboardAvoidingView
+        style={styles.corps}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <View style={styles.marque}>
+          <View style={styles.logo}>
+            <Text style={styles.logoTexte}>T</Text>
+          </View>
+          <View style={styles.marqueTextes}>
+            <Text style={[font.display, { color: colors.text }]}>Thermia Terrain</Text>
+            <Text style={styles.intro}>Connectez-vous pour voir vos interventions du jour.</Text>
+          </View>
         </View>
 
-        <View style={styles.carte}>
+        <View style={styles.champs}>
           <Field
             label="Matricule"
             valeur={identifiant}
             onChangeText={setIdentifiant}
             placeholder="T-018"
-            aide="Le matricule figure sur votre badge."
             autoFocus
             testID="champ-matricule"
           />
@@ -83,65 +80,65 @@ export function LoginScreen() {
             maxLength={4}
             testID="champ-code"
           />
-
           {erreur ? <Banner ton="erreur" texte={erreur} /> : null}
-
-          <Button
-            label="Se connecter"
-            onPress={valider}
-            charge={charge}
-            icone="log-in-outline"
-            testID="bouton-connexion"
-          />
-          <Button label="Remplir le compte de démonstration" onPress={remplirDemo} variante="ghost" />
-          <Button
-            label="Appeler le bureau"
-            onPress={() => void Linking.openURL('tel:0148203310')}
-            variante="secondary"
-            icone="call-outline"
-          />
-
-          <Text style={[font.caption, styles.demo]}>
-            Démonstration : matricule T-018, code 1842. Bureau : 01 48 20 33 10.
-          </Text>
         </View>
-
-        <Text style={[font.caption, styles.api]} numberOfLines={2}>
-          Serveur : {API_BASE_URL}
-        </Text>
       </KeyboardAvoidingView>
-    </Screen>
+
+      <View style={[styles.pied, { paddingBottom: Math.max(28, insets.bottom + 16) }]}>
+        <Button label="Se connecter" onPress={valider} charge={charge} testID="bouton-connexion" />
+        <Text style={[font.caption, styles.demo]}>Démonstration : T-018 · code 1842</Text>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  entete: {
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.xl,
+  ecran: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  corps: {
+    flex: 1,
   },
   marque: {
-    fontSize: 32,
+    paddingHorizontal: spacing.xl,
+    gap: 18,
+    marginBottom: spacing.xl,
+  },
+  logo: {
+    width: 72,
+    height: 72,
+    borderRadius: 22,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  logoTexte: {
+    color: colors.surface,
+    fontSize: 38,
     fontWeight: '700',
-    color: colors.primary,
+    lineHeight: 44,
   },
-  slogan: {
-    color: colors.mutedSmall,
-    textAlign: 'center',
+  marqueTextes: {
+    gap: 7,
   },
-  carte: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.card,
-    padding: spacing.lg,
-    gap: spacing.lg,
+  intro: {
+    fontSize: 17,
+    lineHeight: 24,
+    color: colors.muted,
+  },
+  champs: {
+    paddingHorizontal: spacing.xl,
+    gap: 18,
+  },
+  pied: {
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.md,
+    gap: spacing.sm,
   },
   demo: {
-    color: colors.mutedSmall,
+    color: colors.muted,
     textAlign: 'center',
-  },
-  api: {
-    color: colors.mutedSmall,
-    textAlign: 'center',
-    marginTop: spacing.md,
+    borderRadius: radius.pill,
   },
 });

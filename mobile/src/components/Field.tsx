@@ -1,11 +1,5 @@
 import React from 'react';
-import {
-  KeyboardTypeOptions,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { KeyboardTypeOptions, StyleSheet, Text, TextInput, View } from 'react-native';
 import { colors, font, radius, spacing, touch } from '../theme';
 
 interface Props {
@@ -25,6 +19,7 @@ interface Props {
   editable?: boolean;
 }
 
+/** Champ de la maquette : libellé 15 px gris, cadre blanc rayon 16, texte 17 px. */
 export function Field({
   label,
   valeur,
@@ -43,12 +38,12 @@ export function Field({
 }: Props) {
   return (
     <View style={styles.conteneur}>
-      <Text style={[font.subtitle, styles.label]}>{label}</Text>
+      <Text style={[font.meta, styles.label]}>{label}</Text>
       <TextInput
         value={valeur}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor={colors.mutedSmall}
+        placeholderTextColor={colors.muted}
         multiline={multiligne}
         numberOfLines={multiligne ? nombreLignes : 1}
         keyboardType={clavier}
@@ -61,8 +56,8 @@ export function Field({
         accessibilityHint={aide ?? erreur}
         style={[
           styles.champ,
-          multiligne && { minHeight: 132, textAlignVertical: 'top', paddingTop: spacing.md },
-          !editable && { backgroundColor: colors.background, color: colors.mutedSmall },
+          multiligne && styles.champMultiligne,
+          !editable && { backgroundColor: colors.background },
           erreur ? { borderColor: colors.danger, borderWidth: 2 } : null,
         ]}
       />
@@ -79,26 +74,33 @@ export function Field({
 
 const styles = StyleSheet.create({
   conteneur: {
-    gap: spacing.sm,
+    gap: 6,
   },
   label: {
-    color: colors.primary,
+    color: colors.muted,
+    fontWeight: '500',
   },
   champ: {
-    minHeight: touch.min,
+    minHeight: touch.button,
     borderRadius: radius.field,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: colors.border,
     backgroundColor: colors.surface,
-    paddingHorizontal: spacing.md,
-    fontSize: 18,
-    color: colors.primary,
+    paddingHorizontal: 18,
+    paddingVertical: 16,
+    fontSize: 17,
+    color: colors.text,
+  },
+  champMultiligne: {
+    minHeight: 100,
+    textAlignVertical: 'top',
+    lineHeight: 24,
   },
   aide: {
-    color: colors.mutedSmall,
+    color: colors.muted,
   },
   erreur: {
-    color: colors.dangerText,
+    color: colors.danger,
     fontWeight: '600',
   },
 });

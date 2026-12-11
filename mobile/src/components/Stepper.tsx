@@ -13,7 +13,7 @@ interface Props {
   label: string;
 }
 
-/** Compteur à deux gros boutons : utilisable avec des gants, sans clavier. */
+/** Compteur à deux boutons ronds : utilisable avec des gants, sans clavier. */
 export function Stepper({ valeur, onChange, min = 0, max = 99, pas = 1, suffixe, label }: Props) {
   const changer = (delta: number) => {
     const suivante = Math.min(max, Math.max(min, valeur + delta));
@@ -29,11 +29,11 @@ export function Stepper({ valeur, onChange, min = 0, max = 99, pas = 1, suffixe,
         accessibilityLabel={`Diminuer ${label}`}
         style={({ pressed }) => [styles.bouton, valeur <= min && styles.inactif, pressed && { opacity: 0.8 }]}
       >
-        <Ionicons name="remove" size={28} color={colors.primary} />
+        <Ionicons name="remove" size={22} color={colors.primary} />
       </Pressable>
       <View style={styles.valeur}>
-        <Text style={[font.title, { color: colors.primary }]}>{valeur}</Text>
-        {suffixe ? <Text style={[font.caption, styles.suffixe]}>{suffixe}</Text> : null}
+        <Text style={[font.bodyStrong, { color: colors.text }]}>{valeur}</Text>
+        {suffixe ? <Text style={[font.caption, { color: colors.muted }]}>{suffixe}</Text> : null}
       </View>
       <Pressable
         onPress={() => changer(pas)}
@@ -42,7 +42,7 @@ export function Stepper({ valeur, onChange, min = 0, max = 99, pas = 1, suffixe,
         accessibilityLabel={`Augmenter ${label}`}
         style={({ pressed }) => [styles.bouton, valeur >= max && styles.inactif, pressed && { opacity: 0.8 }]}
       >
-        <Ionicons name="add" size={28} color={colors.primary} />
+        <Ionicons name="add" size={22} color={colors.primary} />
       </Pressable>
     </View>
   );
@@ -57,9 +57,9 @@ const styles = StyleSheet.create({
   bouton: {
     width: touch.min,
     height: touch.min,
-    borderRadius: radius.button,
-    borderWidth: 2,
-    borderColor: colors.primary,
+    borderRadius: touch.min / 2,
+    borderWidth: 1.5,
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.surface,
@@ -68,10 +68,9 @@ const styles = StyleSheet.create({
     opacity: 0.4,
   },
   valeur: {
-    minWidth: 64,
+    minWidth: 56,
     alignItems: 'center',
-  },
-  suffixe: {
-    color: colors.mutedSmall,
+    gap: 0,
+    borderRadius: radius.pill,
   },
 });
