@@ -5,12 +5,13 @@ import { STATUT_ICONS, STATUT_LABELS } from '../domain/statuts';
 import type { Statut } from '../domain/models';
 import { colors, radius, spacing } from '../theme';
 
+/** Couleurs de statut exactes de la charte : fond clair + texte foncé contrasté. */
 const PALETTES: Record<Statut, { fond: string; texte: string }> = {
-  planifiee: { fond: colors.infoBg, texte: colors.primary },
-  en_route: { fond: colors.offlineBg, texte: colors.warningText },
-  sur_place: { fond: colors.actionBg, texte: colors.primary },
-  terminee: { fond: colors.successBg, texte: colors.successText },
-  client_absent: { fond: colors.dangerBg, texte: colors.dangerText },
+  planifiee: { fond: colors.todoTint, texte: colors.todo },
+  en_route: { fond: colors.routeTint, texte: colors.route },
+  sur_place: { fond: colors.placeTint, texte: colors.place },
+  terminee: { fond: colors.doneTint, texte: colors.done },
+  client_absent: { fond: colors.absentTint, texte: colors.absent },
 };
 
 export function StatusBadge({ statut, petit = false }: { statut: Statut; petit?: boolean }) {
@@ -31,9 +32,9 @@ export function StatusBadge({ statut, petit = false }: { statut: Statut; petit?:
 
 export function EnAttenteBadge({ nombre }: { nombre: number }) {
   return (
-    <View style={[styles.badge, { backgroundColor: colors.offlineBg }]} accessible accessibilityLabel={`${nombre} envoi(s) en attente`}>
-      <Ionicons name="cloud-upload-outline" size={16} color={colors.warningText} />
-      <Text style={[styles.label, { color: colors.warningText }]}>À envoyer ({nombre})</Text>
+    <View style={[styles.badge, { backgroundColor: colors.placeTint }]} accessible accessibilityLabel={`${nombre} envoi(s) en attente`}>
+      <Ionicons name="cloud-upload-outline" size={16} color={colors.place} />
+      <Text style={[styles.label, { color: colors.place }]}>À envoyer ({nombre})</Text>
     </View>
   );
 }
@@ -49,7 +50,7 @@ const styles = StyleSheet.create({
     minHeight: 28,
   },
   label: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '600',
   },
 });

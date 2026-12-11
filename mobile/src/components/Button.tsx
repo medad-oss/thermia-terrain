@@ -18,7 +18,7 @@ interface Props {
 }
 
 const FONDS: Record<Variante, { fond: string; texte: string; bordure?: string }> = {
-  primary: { fond: colors.action, texte: colors.primary },
+  primary: { fond: colors.primary, texte: colors.surface },
   secondary: { fond: colors.surface, texte: colors.primary, bordure: colors.primary },
   danger: { fond: colors.danger, texte: colors.surface },
   dangerOutline: { fond: colors.surface, texte: colors.dangerText, bordure: colors.danger },

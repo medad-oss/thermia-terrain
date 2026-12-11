@@ -46,10 +46,10 @@ const optionsPile = {
 function Splash() {
   return (
     <View style={styles.splash}>
-      <Ionicons name="flame" size={64} color={colors.action} />
-      <Text style={[font.title, { color: colors.surface, marginTop: spacing.md }]}>Thermia Terrain</Text>
-      <ActivityIndicator color={colors.action} style={{ marginTop: spacing.lg }} />
-      <Text style={[font.caption, { color: '#C9D6E4', marginTop: spacing.sm }]}>Chargement de votre journée…</Text>
+      <Ionicons name="flame" size={64} color={colors.surface} />
+      <Text style={[font.display, { color: colors.surface, marginTop: spacing.md }]}>Thermia Terrain</Text>
+      <ActivityIndicator color={colors.surface} style={{ marginTop: spacing.lg }} />
+      <Text style={[font.caption, { color: '#D7E3F0', marginTop: spacing.sm }]}>Chargement de votre journée…</Text>
     </View>
   );
 }
@@ -159,7 +159,7 @@ export function RootNavigator() {
           component={SyncQueueScreen}
           options={{
             tabBarBadge: enAttente > 0 ? (enAttente > 9 ? '9+' : enAttente) : undefined,
-            tabBarBadgeStyle: { backgroundColor: colors.action, color: colors.primary, fontSize: 10 },
+            tabBarBadgeStyle: { backgroundColor: colors.primary, color: colors.surface, fontSize: 10 },
           }}
         />
         <Onglets.Screen name="Compte" component={PileCompte} />

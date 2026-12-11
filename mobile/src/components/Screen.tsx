@@ -66,7 +66,7 @@ export function Screen({
             </Pressable>
           ) : (
             <View style={styles.logo}>
-              <Ionicons name="flame" size={22} color={colors.action} />
+              <Ionicons name="flame" size={22} color={colors.surface} />
               <Text style={styles.logoTexte}>Thermia</Text>
             </View>
           )}
@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   sousTitre: {
-    color: '#C9D6E4',
+    color: '#D7E3F0',
     fontSize: 14,
     marginTop: 2,
   },
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 6,
     right: 4,
-    backgroundColor: colors.action,
+    backgroundColor: colors.surface,
     borderRadius: 10,
     minWidth: 20,
     height: 20,
